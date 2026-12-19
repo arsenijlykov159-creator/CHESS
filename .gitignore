@@ -1,68 +1,68 @@
-# Prerequisites
-*.d
+# ===== Visual Studio User Files & Settings =====
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.v12
+*.v14
+*.opendb
+.vs/
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+# ===== Build Outputs & Intermediate Files =====
+[Dd]ebug/
+[Rr]elease/
+[Pp][Rr][Oo][Ff][Ii][Ll][Ee]/
+[Rr][Ee][Ll][Ee][Aa][Ss][Ee]/
+ipch/
+x64/
+x86/
+Win32/
+ARM/
+ARM64/
+bld/
+bin/
+obj/
+[Ll]og/
+[Ll]ogs/
+
+# ===== C++ Compiled Objects & Debugging Files =====
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
+*.o
 *.ilk
-
-# Debugger Files
 *.pdb
-
-# Compiled Dynamic libraries
+*.exp
+*.txt
+*.idb
+*.pch
+*.ipch
+*.aps
+*.ncb
+*.sbr
+*.bsc
+*.lib
+*.a
+*.dll
 *.so
 *.dylib
-*.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
 *.exe
 *.out
 *.app
-
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
 *.dwo
 
-# test output & cache
-Testing/
-.cache/
+# ===== Profiler & Code Analysis =====
+*.psess
+*.vsp
+*.vspx
+*.sap
+*.opendb
+
+# ===== Packages & External Caches =====
+ipch/
+vcpkg_installed/
+packages/
+*.nupkg
+
+# ===== OS Specific =====
+.DS_Store
+Thumbs.db
+desktop.ini
