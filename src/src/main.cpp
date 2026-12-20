@@ -16,13 +16,9 @@ enum class Pieces {
 };
 
 
-std::ostream& operator<<(std::ostream& out, const Position::Coordinates& pair) {
-	out << pair.first << ' ' << pair.second;
 
-	return out;
-}
 
-std::ostream& operator<<(std::ostream& out, const std::pair<Position::Coordinates, Position::Coordinates>& pair) {
+std::ostream& operator<<(std::ostream& out, const Position::Move& pair) {
 	out << pair.first << '\n' << pair.second;
 
 	return out;
@@ -39,8 +35,14 @@ int main() {
 
 		auto result{ Position::fromNotation(current_move) };
 
-		if (!result && result.error() == Position::CoordinateError::NotACoordinate) std::cout << "NotACoordinate\n";
-		else if (!result && result.error() == Position::CoordinateError::UndefinedError) std::cout << "UndefinedError\n";
+		if (!result && result.error() == Position::CoordinateError::NotACoordinate) {
+			std::cout << "NotACoordinate\n"; 
+			continue;
+		}
+		else if (!result && result.error() == Position::CoordinateError::UndefinedError) {
+			std::cout << "UndefinedError\n"; 
+			continue;
+		}
 
 		std::cout << result.value() << '\n';
 		
