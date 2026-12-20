@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 #include "Piece.h"
+#include "Position.h"
 
 
 
@@ -13,15 +14,19 @@ class Board {
 public:
 	using Data = std::array<std::unique_ptr<Piece>, 64>;
 
+	static constexpr std::size_t board_width{ 4 };
+
 private:
 	Data m_data{};
 
 public:
 	Board() = default;
 
-	void set() {
-		m_data[0] = std::make_unique<
-	}
+	//void set() {
+	//	m_data[0] = std::make_unique<
+	//}
+
+	bool hasPiece(const Position::Coordinates& coordinates) const { return m_data[static_cast<std::size_t>(coordinates.first * board_width + coordinates.second)] != nullptr; }
 };
 
 

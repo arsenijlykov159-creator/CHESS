@@ -18,8 +18,6 @@ public:
 	bool isLegalMove(const Board&, const Position::Coordinates& coordinates) const override {
 		if (!Position::isValidCoordinates(coordinates) || !Position::isValidCoordinates(Piece::getCoordinates())) return false;
 
-		std::cout << Piece::getCoordinates() << '\n';
-
 		auto diffX{ std::abs(coordinates.first - Piece::getCoordinates().first) };
 		auto diffY{ std::abs(coordinates.second - Piece::getCoordinates().second) };
 
