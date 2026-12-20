@@ -41,8 +41,21 @@ int main() {
 
 		if (!result && result.error() == Position::CoordinateError::NotACoordinate) std::cout << "NotACoordinate\n";
 		else if (!result && result.error() == Position::CoordinateError::UndefinedError) std::cout << "UndefinedError\n";
-		else std::cout << result.value() << '\n';
+
+		std::cout << result.value() << '\n';
+		
+		Position pos{ result.value().first };
+		std::cout << pos << '\n';
+
+		Position::Coordinates coordinates{ result.value().second };
+
+		auto res{ pos.toNotation(coordinates) };
+
+		if (!res) std::cout << "Error!\n";
+		else std::cout << res.value() << '\n';
 	}
+
+
 
 	return 0;
 }

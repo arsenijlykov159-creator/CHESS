@@ -11,6 +11,7 @@
 class Position {
 public:
 	using Coordinates = std::pair<int, int>;
+	using Move = std::pair<Coordinates, Coordinates>;
 
 	enum class CoordinateError {
 		UndefinedError,
@@ -20,8 +21,6 @@ public:
 
 private:
 	Coordinates m_coordinates{};
-
-	//constexpr static std::size_t moveLength{ 4 };
 
 	static std::optional<int> toInt(char c) {
 		switch (c) {
@@ -37,12 +36,16 @@ private:
 		}
 	}
 
+	static bool isValidCoordinates(const Coordinates& move) {
+		return !((move.first < 0) || (move.first > 7) || (move.second < 0) || (move.second > 7));
+	}
+
 public:
 
-	Position(int X, int Y) : m_coordinates{ X, Y } {};
+	Position(Coordinates coord) : m_coordinates{ isValidCoordinates(coord) ? coord : Coordinates{ -1, -1 } } {}
 
-	static auto fromNotation(const std::string& notation) -> std::expected<std::pair<Coordinates, Coordinates>, CoordinateError> {
-		std::pair<Coordinates, Coordinates> result{ {'\0', -1} , {'\0', -1} };
+	static auto fromNotation(const std::string& notation) -> std::expected<Move, CoordinateError> {
+		Move result{ {'\0', -1} , {'\0', -1} };
 		std::stringstream sstr{ notation };
 
 		char col{};
@@ -71,6 +74,32 @@ public:
 
 		return result;
 	}
+
+	std::optional<std::string> toNotation(const Coordinates& new_coordinates) {
+		if (!isValidCoordinates(new_coordinates)) return {};
+
+		std::string notation{};
+		notation += static_cast<char>(m_coordinates.first + 'a');
+		notation += static_cast<char>(m_coordinates.second + '1');
+
+		notation += static_cast<char>(new_coordinates.first + 'a');
+		notation += static_cast<char>(new_coordinates.second + '1');
+
+		return notation;
+	}
+
+
+
+
+
+
+
+	friend std::ostream& operator<<(std::ostream& out, const Position& pos) {
+		out << '(' << pos.m_coordinates.first << ", " << pos.m_coordinates.second << ')';
+
+		return out;
+	}
+
 };
 
 
