@@ -2,18 +2,10 @@
 #include <sstream>
 #include "Position.h"
 #include "Support.h"
+#include "Knight.h"
+#include "Board.h"
 
 
-enum class Pieces {
-	unknown, 
-	pawn,
-	rook,
-	knight,
-	bishop,
-	queen,
-	king,
-	max_pieces,
-};
 
 
 
@@ -30,33 +22,48 @@ std::ostream& operator<<(std::ostream& out, const Position::Move& pair) {
 
 int main() {
 
+	//while (true) {
+	//	std::string current_move{ Support::getMoveFromUser() };
+
+	//	auto result{ Position::fromNotation(current_move) };
+
+	//	if (!result && result.error() == Position::CoordinateError::NotACoordinate) {
+	//		std::cout << "NotACoordinate\n"; 
+	//		continue;
+	//	}
+	//	else if (!result && result.error() == Position::CoordinateError::UndefinedError) {
+	//		std::cout << "UndefinedError\n"; 
+	//		continue;
+	//	}
+
+	//	std::cout << result.value() << '\n';
+	//	
+	//	Position pos{ result.value().first };
+	//	std::cout << pos << '\n';
+
+	//	Position::Coordinates coordinates{ result.value().second };
+
+	//	auto res{ pos.toNotation(coordinates) };
+
+	//	if (!res) std::cout << "Error!\n";
+	//	else std::cout << res.value() << '\n';
+	//}
+
+	Board board{};
+
 	while (true) {
-		std::string current_move{ Support::getMoveFromUser() };
+		Knight knight{ Position{ std::pair{ 4, 4 } }, Piece::Color::black };
 
-		auto result{ Position::fromNotation(current_move) };
+		std::cout << knight.coord() << '\n';
 
-		if (!result && result.error() == Position::CoordinateError::NotACoordinate) {
-			std::cout << "NotACoordinate\n"; 
-			continue;
-		}
-		else if (!result && result.error() == Position::CoordinateError::UndefinedError) {
-			std::cout << "UndefinedError\n"; 
-			continue;
-		}
+		std::cout << "Enter a coordinate: ";
 
-		std::cout << result.value() << '\n';
-		
-		Position pos{ result.value().first };
-		std::cout << pos << '\n';
+		int a{};
+		int b{};
+		std::cin >> a >> b;
 
-		Position::Coordinates coordinates{ result.value().second };
-
-		auto res{ pos.toNotation(coordinates) };
-
-		if (!res) std::cout << "Error!\n";
-		else std::cout << res.value() << '\n';
+		std::cout << knight.isLegalMove(board, Position::Coordinates{ a, b }) << '\n';
 	}
-
 
 
 	return 0;

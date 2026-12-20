@@ -1,0 +1,82 @@
+#if !defined(PIECE_H)
+#define PIECE_H
+
+#include "Position.h"
+#include <iostream>
+#include <string_view>
+#include <array>
+
+class Board;
+
+using namespace std::literals;
+
+class Piece {
+public:
+	enum class PieceType {
+		unknown,
+		pawn,
+		rook,
+		knight,
+		bishop,
+		queen,
+		king,
+		max_piece,
+	};
+
+	enum class Color {
+		unknown,
+		white,
+		black,
+		max_color,
+	};
+
+private:
+	Position m_position{};
+	Color m_color{};
+
+	
+
+	static constexpr std::array piece_types{ "unknown"sv, "pawn"sv, "rook"sv, "knight"sv, "bishop"sv, "queen"sv, "king"sv };
+	static_assert(piece_types.size() == static_cast<std::size_t>(PieceType::max_piece) && "Piece: array _piece_types_ does not cover all the pieces types");
+
+	static constexpr std::array piece_colors{ "unknown"sv, "white"sv, "black"sv };
+	static_assert(piece_colors.size() == static_cast<std::size_t>(Color::max_color) && "Piece: array _piece_colors_ does not cover all the pieces colors");
+
+protected:
+
+	static std::string_view strType(PieceType type) {
+		return piece_types[static_cast<std::size_t>(type)];
+	}
+
+	static std::string_view strColor(Color color) {
+		return piece_colors[static_cast<std::size_t>(color)];
+	}
+
+	Position::Coordinates getCoordinates() const { return m_position.getCoord(); }
+
+	void setCoordinate(const Position::Coordinates& new_coordinates) { m_position = Position{ new_coordinates }; }
+
+public:
+
+	Piece(Position pos, Color color) : m_position{ pos }, m_color{ color } {}
+
+	virtual bool isLegalMove(const Board&, const Position::Coordinates&) const = 0;
+
+	void makeAMove(const Position::Coordinates& new_coordinates) {
+		if (!Position::isValidCoordinates(new_coordinates)) return;
+
+		Piece::setCoordinate(new_coordinates);
+	}
+
+	virtual std::string_view getType() const = 0;
+
+	std::string_view getColor() const { return strColor(m_color); }
+
+	virtual ~Piece() = default;
+
+};
+
+
+
+
+#endif

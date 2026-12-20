@@ -36,20 +36,19 @@ private:
 		}
 	}
 
-	static bool isValidCoordinates(const Coordinates& move) { return !((move.first < 0) || (move.first > 7) || (move.second < 0) || (move.second > 7)); }
-
-
-	
 
 public:
 
-	Position(Coordinates coord) : m_coordinates{ isValidCoordinates(coord) ? coord : Coordinates{ -1, -1 } } {}
+	explicit Position(Coordinates coord = std::pair{ -1, -1 }) : m_coordinates{isValidCoordinates(coord) ? coord : Coordinates{-1, -1}} {}
 
 	static auto fromNotation(const std::string& notation) -> std::expected<Move, CoordinateError>;
 
 	std::optional<std::string> toNotation(const Coordinates& new_coordinates);
 
+	static bool isValidCoordinates(const Coordinates& move) { return !((move.first < 0) || (move.first > 7) || (move.second < 0) || (move.second > 7)); }
 
+
+	Coordinates getCoord() const { return m_coordinates; }
 
 	friend std::ostream& operator<<(std::ostream& out, const Position& pos);
 
