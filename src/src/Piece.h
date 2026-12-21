@@ -24,7 +24,7 @@ public:
 	};
 
 	enum class Color {
-		unknown,
+		unknown_color,
 		white,
 		black,
 		max_color,
@@ -39,7 +39,7 @@ private:
 	static constexpr std::array piece_types{ "unknown"sv, "pawn"sv, "rook"sv, "knight"sv, "bishop"sv, "queen"sv, "king"sv };
 	static_assert(piece_types.size() == static_cast<std::size_t>(PieceType::max_piece) && "Piece: array _piece_types_ does not cover all the pieces types");
 
-	static constexpr std::array piece_colors{ "unknown"sv, "white"sv, "black"sv };
+	static constexpr std::array piece_colors{ "unknown_color"sv, "white"sv, "black"sv };
 	static_assert(piece_colors.size() == static_cast<std::size_t>(Color::max_color) && "Piece: array _piece_colors_ does not cover all the pieces colors");
 
 protected:

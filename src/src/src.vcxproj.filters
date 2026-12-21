@@ -13,6 +13,12 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Исходные файлы\Pieces_realization">
+      <UniqueIdentifier>{76eae099-52cf-4671-9884-a9ae4382c6b0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\Pieces_declaration">
+      <UniqueIdentifier>{64a2083a-43c3-4375-b4ca-815f8fd2ac78}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -24,6 +30,24 @@
     <ClCompile Include="Position.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="King.cpp">
+      <Filter>Исходные файлы\Pieces_realization</Filter>
+    </ClCompile>
+    <ClCompile Include="Knight.cpp">
+      <Filter>Исходные файлы\Pieces_realization</Filter>
+    </ClCompile>
+    <ClCompile Include="Bishop.cpp">
+      <Filter>Исходные файлы\Pieces_realization</Filter>
+    </ClCompile>
+    <ClCompile Include="Rook.cpp">
+      <Filter>Исходные файлы\Pieces_realization</Filter>
+    </ClCompile>
+    <ClCompile Include="Queen.cpp">
+      <Filter>Исходные файлы\Pieces_realization</Filter>
+    </ClCompile>
+    <ClCompile Include="Pawn.cpp">
+      <Filter>Исходные файлы\Pieces_realization</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Position.h">
@@ -32,29 +56,29 @@
     <ClInclude Include="Support.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Piece.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="Board.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Knight.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="Bishop.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Rook.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Queen.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
     </ClInclude>
     <ClInclude Include="King.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
+    </ClInclude>
+    <ClInclude Include="Knight.h">
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
     </ClInclude>
     <ClInclude Include="Pawn.h">
-      <Filter>Файлы заголовков</Filter>
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
+    </ClInclude>
+    <ClInclude Include="Piece.h">
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
+    </ClInclude>
+    <ClInclude Include="Queen.h">
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
+    </ClInclude>
+    <ClInclude Include="Rook.h">
+      <Filter>Файлы заголовков\Pieces_declaration</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
