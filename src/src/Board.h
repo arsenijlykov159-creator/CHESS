@@ -12,9 +12,11 @@
 
 class Board {
 public:
-	using Data = std::array<std::unique_ptr<Piece>, 64>;
+	static constexpr std::size_t board_width{ 8 };
 
-	static constexpr std::size_t board_width{ 4 };
+	using Data = std::array<std::unique_ptr<Piece>, board_width * board_width>;
+
+	
 
 private:
 	Data m_data{};

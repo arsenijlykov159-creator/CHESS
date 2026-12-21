@@ -24,7 +24,7 @@ public:
 		auto diffY{ coordinates.second - Piece::getCoordinates().second };
 
 		if (std::abs(diffX) != std::abs(diffY)) return false;
-		else if (diffX == 0) return false;
+		if (diffX == 0) return false;
 
 		int i{ Piece::getCoordinates().first };
 		int i_sign{ diffX >= 0 ? 1 : -1 };
