@@ -62,7 +62,7 @@ public:
 
 	virtual bool isLegalMove(const Board&, const Position::Coordinates&) const = 0;
 
-	void makeAMove(const Position::Coordinates& new_coordinates) {
+	virtual void makeAMove(const Position::Coordinates& new_coordinates) {
 		if (!Position::isValidCoordinates(new_coordinates)) return;
 
 		Piece::setCoordinate(new_coordinates);
@@ -73,6 +73,8 @@ public:
 	std::string_view getColor() const { return strColor(m_color); }
 
 	virtual ~Piece() = default;
+
+	virtual bool hasMoved() const { return true; };
 
 };
 

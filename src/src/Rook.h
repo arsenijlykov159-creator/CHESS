@@ -8,6 +8,9 @@
 
 
 class Rook final : public Piece {
+private:
+	bool m_hasMoved{};
+
 public:
 
 	Rook(Position pos, Color color) : Piece(pos, color) {}
@@ -40,6 +43,12 @@ public:
 		}
 
 		return true;
+	}
+
+	void makeAMove(const Position::Coordinates& new_coordinates) override {
+		Piece::makeAMove(new_coordinates);
+
+		m_hasMoved = true;
 	}
 
 };
