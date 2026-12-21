@@ -34,9 +34,9 @@ private:
 public:
 	Board() = default;
 
-	//void set() {
-	//	m_data[0] = std::make_unique<
-	//}
+	void set() {
+		m_data[0] = std::make_unique<
+	}
 
 	bool hasPiece(const Position::Coordinates& coordinates) const { return m_data[static_cast<std::size_t>(coordinates.first * board_width + coordinates.second)] != nullptr; }
 

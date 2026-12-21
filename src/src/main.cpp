@@ -51,19 +51,7 @@ int main() {
 
 	Board board{};
 
-	while (true) {
-		Knight knight{ Position{ std::pair{ 4, 4 } }, Piece::Color::black };
-
-		std::cout << knight.coord() << '\n';
-
-		std::cout << "Enter a coordinate: ";
-
-		int a{};
-		int b{};
-		std::cin >> a >> b;
-
-		std::cout << knight.isLegalMove(board, Position::Coordinates{ a, b }) << '\n';
-	}
+	
 
 
 	return 0;
