@@ -30,3 +30,6 @@ bool King::isLegalMove(const Board& board, const Position::Coordinates& coordina
 
 	return (std::abs(diffX) <= 1 && std::abs(diffY) <= 1);
 }
+
+
+

@@ -12,6 +12,8 @@ class King final : public Piece {
 private:
 	bool m_hasMoved{};
 
+	
+
 public:
 
 	King(Position pos, Color color) : Piece(pos, color) {}
@@ -25,8 +27,11 @@ public:
 	bool isLegalMove(const Board& board, const Position::Coordinates& coordinates) const override;
 
 	void makeAMove(const Position::Coordinates& new_coordinates) override {
-		Piece::makeAMove(new_coordinates);
+		//if (isCastle(new_coordinates)) {
+		//	auto ptr{}
+		//}
 
+		Piece::makeAMove(new_coordinates);
 		m_hasMoved = true;
 	}
 

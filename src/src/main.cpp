@@ -10,11 +10,11 @@
 
 
 
-std::ostream& operator<<(std::ostream& out, const Position::Move& pair) {
-	out << pair.first << '\n' << pair.second;
-
-	return out;
-}
+//std::ostream& operator<<(std::ostream& out, const Position::Move& pair) {
+//	out << pair.first << '\n' << pair.second;
+//
+//	return out;
+//}
 
 
 
@@ -72,6 +72,8 @@ int main() {
 		}
 
 		Position::Move move{ result.value() };
+
+		std::cout << move << '\n';
 
 		if (!board.makeMove(move)) std::cout << "Ups!\n";
 

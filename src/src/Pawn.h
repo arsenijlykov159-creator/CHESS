@@ -10,7 +10,7 @@ class Board;
 
 class Pawn final : public Piece {
 private:
-	bool m_hasMoved{};
+	bool m_hasMoved{ false };
 
 public:
 

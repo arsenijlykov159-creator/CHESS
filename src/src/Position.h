@@ -57,7 +57,7 @@ public:
 
 std::ostream& operator<<(std::ostream& out, const Position::Coordinates& coord);
 
-
+std::ostream& operator<<(std::ostream& out, const Position::Move& pair);
 
 
 #endif // POSITION_H

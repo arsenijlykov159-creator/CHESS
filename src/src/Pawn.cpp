@@ -15,10 +15,9 @@ bool Pawn::isLegalMove(const Board& board, const Position::Coordinates& coordina
 
 	int i{ Piece::getCoordinates().first };
 	int j{ Piece::getCoordinates().second };
-	int sign_j{ diffY >= 0 ? 1 : -1 };
 
-	if (board.hasPiece(Position::Coordinates{ i, j += sign_j })) return false;
-	if (diffY == 2 && board.hasPiece(Position::Coordinates{ i, j += sign_j })) return false;
+	if (board.hasPiece(Position::Coordinates{ i, ++j })) return false;
+	if (diffY == 2 && board.hasPiece(Position::Coordinates{ i, ++j })) return false;
 
 	return true;
 }

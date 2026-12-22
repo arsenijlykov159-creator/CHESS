@@ -63,3 +63,11 @@ std::ostream& operator<<(std::ostream& out, const Position& pos) {
 
 	return out;
 }
+
+
+
+std::ostream& operator<<(std::ostream& out, const Position::Move& pair) {
+	out << pair.first << '\n' << pair.second;
+
+	return out;
+}

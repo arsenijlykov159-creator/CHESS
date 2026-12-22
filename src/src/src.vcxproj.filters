@@ -48,6 +48,9 @@
     <ClCompile Include="Pawn.cpp">
       <Filter>Исходные файлы\Pieces_realization</Filter>
     </ClCompile>
+    <ClCompile Include="Board.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Position.h">
