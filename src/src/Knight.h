@@ -17,6 +17,8 @@ public:
 
 	std::string_view getType() const override { return strType(PieceType::knight); }
 
+	PieceType type() const override { return PieceType::knight; }
+
 	bool isLegalMove(const Board&, const Position::Coordinates& coordinates) const override;
 
 };

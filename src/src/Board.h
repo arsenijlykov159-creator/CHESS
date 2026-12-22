@@ -3,6 +3,7 @@
 
 #include <array>
 #include <memory>
+#include <utility>
 
 #include "Piece.h"
 #include "Pawn.h"
@@ -41,6 +42,9 @@ private:
 
 	//PiecePtr& operator[](int i, int j) { return m_data[i + j * board_width]; }
 
+	static constexpr std::array white_icons{ "wP", "wR", "wK", "wB", "wQ", "WK" };
+	static constexpr std::array black_icons{ "bP", "bR", "bK", "bB", "bQ", "BK" };
+
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color) {
 		using enum Piece::PieceType;
 
@@ -75,6 +79,81 @@ public:
 			m_data[i + board_width * 7] = createPiece(order[st_i], Position{ Position::Coordinates{ i, 7 } }, black);
 		}
 			
+	}
+
+	void draw() const {
+		for (auto _{ 0 }; _ < 25; ++_) std::cout << '\n';
+
+		static constexpr std::array letter{ 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H' };
+
+		std::cout << "   _________________________\n";
+
+		for (int i{ 7 }; i >= 0; --i) {
+			std::cout << ' ' << i + 1 << " |";
+
+			bool isStart{ true };
+			for (std::size_t j{ 0 }; j < board_width; ++j) {
+				auto temp{ m_data[j + i * board_width].get() };
+
+				if (!temp) std::cout << (isStart ? '\0' : '|') << "__";
+				else {
+
+					if (temp->getColor() == "white") {
+						std::cout << (isStart ? '\0' : '|') << white_icons[static_cast<std::size_t>(temp->type()) - 1];
+					}
+					else std::cout << (isStart ? '\0' : '|') << black_icons[static_cast<std::size_t>(temp->type()) - 1];
+				}
+
+				isStart = false;
+			}
+
+			std::cout << "|\n";
+		}
+
+		std::cout << "   |_______________________|\n   |";
+		for (auto c : letter) std::cout << c << " |";
+	}
+
+
+
+
+
+	bool isMoveCorrect(Position::Move move) {
+		if (!Position::isValidCoordinates(move.first) || !Position::isValidCoordinates(move.second)) return false;
+		if (move.first == move.second) return false;
+		using enum Piece::PieceType;
+		using enum Piece::Color;
+
+		auto start{ m_data[move.first.first + move.first.second * board_width].get() };
+		auto end{ m_data[move.second.first + move.second.second * board_width].get() };
+
+		if (!start) return false;
+
+		if (end && (start->getColor() == end->getColor())) {
+			if (start->type() != king || end->type() != rook) return false;
+
+			return start->isLegalMove(*this, move.second);
+		}
+
+		return start->isLegalMove(*this, move.second);
+	}
+
+
+	bool makeMove(Position::Move move) {
+		if (!isMoveCorrect(move)) return false;
+
+		auto start{ m_data[move.first.first + move.first.second * board_width].get() };
+		auto end{ m_data[move.second.first + move.second.second * board_width].get() };
+
+		start->makeAMove(move.second);
+		if (!end) {
+			std::swap(m_data[move.second.first + move.second.second * board_width], m_data[move.first.first + move.first.second * board_width]);
+		}
+		else {
+			m_data[move.second.first + move.second.second * board_width] = std::move(m_data[move.first.first + move.first.second * board_width]);
+		}
+
+		return true;
 	}
 
 	bool hasPiece(const Position::Coordinates& coordinates) const { return m_data[static_cast<std::size_t>(coordinates.first * board_width + coordinates.second)] != nullptr; }

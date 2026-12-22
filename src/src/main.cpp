@@ -51,6 +51,33 @@ int main() {
 
 	Board board{};
 
+	board.setByDefault();
+
+	board.draw();
+
+	while (true) {
+		std::cout << "\n\n";
+
+		std::string current_move{ Support::getMoveFromUser() };
+
+		auto result{ Position::fromNotation(current_move) };
+
+		if (!result && result.error() == Position::CoordinateError::NotACoordinate) {
+			std::cout << "NotACoordinate\n";
+			continue;
+		}
+		else if (!result && result.error() == Position::CoordinateError::UndefinedError) {
+			std::cout << "UndefinedError\n";
+			continue;
+		}
+
+		Position::Move move{ result.value() };
+
+		if (!board.makeMove(move)) std::cout << "Ups!\n";
+
+		board.draw();
+	}
+
 	
 
 

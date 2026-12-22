@@ -76,6 +76,8 @@ public:
 
 	virtual bool hasMoved() const { return true; };
 
+	virtual PieceType type() const = 0;
+
 };
 
 

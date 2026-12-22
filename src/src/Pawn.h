@@ -20,6 +20,8 @@ public:
 
 	std::string_view getType() const override { return strType(PieceType::pawn); }
 
+	PieceType type() const override { return PieceType::pawn; }
+
 	bool isLegalMove(const Board& board, const Position::Coordinates& coordinates) const override;
 
 	void makeAMove(const Position::Coordinates& new_coordinates) override;
