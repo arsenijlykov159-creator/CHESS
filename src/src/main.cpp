@@ -49,6 +49,8 @@ int main() {
 	//	else std::cout << res.value() << '\n';
 	//}
 
+	//std::cout << "\033[107m__\033[0m\n";
+
 	Board board{};
 
 	board.setByDefault();

@@ -51,13 +51,20 @@ void Board::draw() const {
 		for (std::size_t j{ 0 }; j < board_width; ++j) {
 			auto temp{ m_data[j + i * board_width].get() };
 
-			if (!temp) std::cout << (isStart ? '\0' : '|') << "__";
+			if (!temp) std::cout << (isStart ? '\0' : '|') << ((j + i) % 2 == 0 ? "__" : "\033[107m__\033[0m");
 			else {
+				std::string current_symbol{};
+				if ((i + j) % 2 == 0) current_symbol = (temp->color() == Piece::Color::white ? white_icons[static_cast<std::size_t>(temp->type()) - 1] : black_icons[static_cast<std::size_t>(temp->type()) - 1]);
+				else {
+					current_symbol += "\033[30;107m";
+					current_symbol += (temp->color() == Piece::Color::white ? white_icons[static_cast<std::size_t>(temp->type()) - 1] : black_icons[static_cast<std::size_t>(temp->type()) - 1]);
+					current_symbol += "\033[0m";
+				}
 
 				if (temp->color() == Piece::Color::white) {
-					std::cout << (isStart ? '\0' : '|') << white_icons[static_cast<std::size_t>(temp->type()) - 1];
+					std::cout << (isStart ? '\0' : '|') << current_symbol;
 				}
-				else std::cout << (isStart ? '\0' : '|') << black_icons[static_cast<std::size_t>(temp->type()) - 1];
+				else std::cout << (isStart ? '\0' : '|') << current_symbol;
 			}
 
 			isStart = false;
@@ -65,7 +72,6 @@ void Board::draw() const {
 
 		std::cout << "|\n";
 	}
-	std::cout << m_last_pawn_move << '\n';
 
 	std::cout << "   |_______________________|\n   |";
 	for (auto c : letter) std::cout << c << " |";
