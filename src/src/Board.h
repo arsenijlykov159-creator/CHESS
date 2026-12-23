@@ -38,6 +38,7 @@ public:
 
 private:
 	Data m_data{};
+	Piece::Color m_current_color{ Piece::Color::white };
 
 
 	static constexpr std::array white_icons{ "wP", "wR", "wK", "wB", "wQ", "WK" };
@@ -64,9 +65,9 @@ public:
 
 	bool makeMove(Position::Move move);
 
-	bool hasPiece(const Position::Coordinates& coordinates) const { return m_data[static_cast<std::size_t>(coordinates.first + board_width * coordinates.second)] != nullptr; }
+	bool hasPiece(const Position::Coordinates& coordinates) const;
 
-	const Piece* getPiecePtr(const Position::Coordinates& coordinates) const { return m_data[static_cast<std::size_t>(coordinates.first + board_width * coordinates.second)].get(); }
+	const Piece* getPiecePtr(const Position::Coordinates& coordinates) const;
 };
 
 

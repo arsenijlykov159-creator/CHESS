@@ -10,8 +10,18 @@
 
 class Position {
 public:
-	using Coordinates = std::pair<int, int>;
-	using Move = std::pair<Coordinates, Coordinates>;
+	//using Coordinates = std::pair<int, int>;
+	//using Move = std::pair<Coordinates, Coordinates>;
+
+	struct Coordinates {
+		int X{};
+		int Y{};
+	};
+
+	struct Move {
+		Coordinates from{};
+		Coordinates to{};
+	};
 
 	enum class CoordinateError {
 		UndefinedError,
@@ -39,13 +49,13 @@ private:
 
 public:
 
-	explicit Position(Coordinates coord = std::pair{ -1, -1 }) : m_coordinates{isValidCoordinates(coord) ? coord : Coordinates{-1, -1}} {}
+	explicit Position(Coordinates coord = { -1, -1 }) : m_coordinates{isValidCoordinates(coord) ? coord : Coordinates{-1, -1}} {}
 
 	static auto fromNotation(const std::string& notation) -> std::expected<Move, CoordinateError>;
 
 	std::optional<std::string> toNotation(const Coordinates& new_coordinates);
 
-	static bool isValidCoordinates(const Coordinates& move) { return !((move.first < 0) || (move.first > 7) || (move.second < 0) || (move.second > 7)); }
+	static bool isValidCoordinates(const Coordinates& coordinates) { return !((coordinates.X < 0) || (coordinates.X > 7) || (coordinates.Y < 0) || (coordinates.Y > 7)); }
 
 
 	Coordinates getCoord() const { return m_coordinates; }
@@ -54,6 +64,8 @@ public:
 
 };
 
+
+inline bool operator==(const Position::Coordinates& first, const Position::Coordinates& second) { return (first.X == second.X && first.Y == second.Y); }
 
 std::ostream& operator<<(std::ostream& out, const Position::Coordinates& coord);
 

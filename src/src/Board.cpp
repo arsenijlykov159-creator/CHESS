@@ -54,7 +54,7 @@ void Board::draw() const {
 			if (!temp) std::cout << (isStart ? '\0' : '|') << "__";
 			else {
 
-				if (temp->getColor() == "white") {
+				if (temp->color() == Piece::Color::white) {
 					std::cout << (isStart ? '\0' : '|') << white_icons[static_cast<std::size_t>(temp->type()) - 1];
 				}
 				else std::cout << (isStart ? '\0' : '|') << black_icons[static_cast<std::size_t>(temp->type()) - 1];
@@ -73,28 +73,32 @@ void Board::draw() const {
 
 
 bool Board::isMoveCorrect(Position::Move move) {
-	if (!Position::isValidCoordinates(move.first) || !Position::isValidCoordinates(move.second)) return false;
+	if (!Position::isValidCoordinates(move.from) || !Position::isValidCoordinates(move.to)) return false;
+	if (move.from == move.to) return false;
 
-	if (move.first == move.second) return false;
 	using enum Piece::PieceType;
 	using enum Piece::Color;
 
-
-
-	auto start{ m_data[move.first.first + move.first.second * board_width].get() };
-	auto end{ m_data[move.second.first + move.second.second * board_width].get() };
-
-
+	auto start{ m_data[move.from.X + move.from.Y * board_width].get() };
+	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
 
 	if (!start) return false;
+	if (start->color() != m_current_color) return false;
 
-	if (end && (start->getColor() == end->getColor())) {
-		if (start->type() != king || end->type() != rook) return false;
+	// если ход - рокировка, не спрашиваем корректность хода у короля, проверяем ее здесь
+	if (isCastle(move)) {
+		// если мы здесь, значит start->type() == king
+		if (start->hasMoved()) return false;
+		if (!(move.to == Position::Coordinates{ 2, 0 } || move.to == Position::Coordinates{ 6, 0 } || move.to == Position::Coordinates{ 2, 7 } || move.to == Position::Coordinates{ 6, 7 })) return false;
 
-		return start->isLegalMove(*this, move.second);
+		auto rook_coordinates{ inWhatSideCastle(move) };
+		auto current_rook{ getPiecePtr(rook_coordinates) };
+		if (!(current_rook->color() == start->color() && !current_rook->hasMoved())) return false;
+
+		return current_rook->isLegalMove(*this, move.from);
 	}
 
-	return start->isLegalMove(*this, move.second);
+	return start->isLegalMove(*this, move.to);
 }
 
 
@@ -104,8 +108,8 @@ bool Board::makeMove(Position::Move move) {
 
 	if (!isMoveCorrect(move)) return false;
 
-	auto start{ m_data[move.first.first + move.first.second * board_width].get() };
-	auto end{ m_data[move.second.first + move.second.second * board_width].get() };
+	auto start{ m_data[move.from.X + move.from.Y * board_width].get() };
+	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
 
 	if (!end) {
 	
@@ -113,35 +117,38 @@ bool Board::makeMove(Position::Move move) {
 		if (isCastle(move)) {
 			std::cout << "bbb\n";
 			auto rook_coordinates{ inWhatSideCastle(move) };
-			int side{ rook_coordinates.first == 0 ? 1 : -1 };
+			int side{ rook_coordinates.X == 0 ? 1 : -1 };
 
-			m_data[rook_coordinates.first + rook_coordinates.second * board_width]->makeAMove(Position::Coordinates{ move.second.first + side, move.second.second });
-			std::swap(m_data[rook_coordinates.first + rook_coordinates.second * board_width], m_data[move.second.first + side + move.second.second * board_width]);
+			m_data[rook_coordinates.X + rook_coordinates.Y * board_width]->makeAMove(Position::Coordinates{ move.to.X + side, move.to.Y });
+			std::swap(m_data[rook_coordinates.X + rook_coordinates.Y * board_width], m_data[move.to.X + side + move.to.Y * board_width]);
 		}
 
-		std::swap(m_data[move.second.first + move.second.second * board_width], m_data[move.first.first + move.first.second * board_width]);
+		std::swap(m_data[move.to.X + move.to.Y * board_width], m_data[move.from.X + move.from.Y * board_width]);
 	}
 	else {
-		m_data[move.second.first + move.second.second * board_width] = std::move(m_data[move.first.first + move.first.second * board_width]);
+		m_data[move.to.X + move.to.Y* board_width] = std::move(m_data[move.from.X + move.from.Y * board_width]);
 	}
 
-	start->makeAMove(move.second);
+	start->makeAMove(move.to);
+	m_current_color = (m_current_color == Piece::Color::white ? Piece::Color::black : Piece::Color::white);
 	return true;
 }
 
 
-
+// проверяем является ли ход - попыткой рокировки, НЕ проверяем корректность рокировки
 bool Board::isCastle(const Position::Move& move) const {
 	std::cout << move << '\n';
 
-	auto start{ getPiecePtr(move.first) };
-	if (!start) return false;
+	auto start{ getPiecePtr(move.from) };
+	if (!start) {
+		std::cout << "!start\n"; return false;
+	}
 
-	auto diffX{ move.second.first - move.first.first };
-	auto diffY{ move.second.second - move.first.second };
+	auto diffX{ move.to.X - move.from.X };
+	auto diffY{ move.to.Y - move.from.Y };
 
-	if (move.first.second != 0 && move.first.second != 7) return false;
-
+	if (move.from.Y != 0 && move.from.Y != 7) return false;
+	std::cout << "zzz\n";
 	std::cout << (start->type() == Piece::PieceType::king && diffY == 0 && std::abs(diffX) == 2) << '\n';
 	
 	return (start->type() == Piece::PieceType::king && diffY == 0 && std::abs(diffX) == 2);
@@ -150,10 +157,26 @@ bool Board::isCastle(const Position::Move& move) const {
 
 // подразумевается, что move будет корректным ходом рокировки
 Position::Coordinates Board::inWhatSideCastle(const Position::Move& move) {
-	auto diffX{ move.second.first - move.first.first };
+	auto diffX{ move.to.X - move.from.X };
 
-	if (move.first.second == 0) {
+	if (move.from.Y == 0) {
 		return (diffX > 0 ? Board::Pieces_position::WHITE_ROOK : Board::Pieces_position::WHITE_ROOK_QS);
 	}
 	else return (diffX > 0 ? Board::Pieces_position::BLACK_ROOK : Board::Pieces_position::BLACK_ROOK_QS);
+}
+
+
+
+bool Board::hasPiece(const Position::Coordinates& coordinates) const {
+	if (!Position::isValidCoordinates(coordinates)) return false;
+
+	return m_data[static_cast<std::size_t>(coordinates.X + board_width * coordinates.Y)] != nullptr; 
+}
+
+
+
+const Piece* Board::getPiecePtr(const Position::Coordinates& coordinates) const { 
+	if (!Position::isValidCoordinates(coordinates)) return nullptr;
+
+	return m_data[static_cast<std::size_t>(coordinates.X + board_width * coordinates.Y)].get(); 
 }

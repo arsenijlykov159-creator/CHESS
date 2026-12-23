@@ -35,6 +35,8 @@ public:
 		m_hasMoved = true;
 	}
 
+	bool hasMoved() const override { return m_hasMoved; }
+
 };
 
 

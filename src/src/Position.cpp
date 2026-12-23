@@ -16,16 +16,16 @@ auto Position::fromNotation(const std::string& notation) -> std::expected<Positi
 		if (!letter || (row < 1) || (row > 8)) return std::unexpected(Position::CoordinateError::NotACoordinate);
 
 		if (isFirst) {
-			result.first = { letter.value(), row - 1 };
+			result.from = { letter.value(), row - 1 };
 			isFirst = false;
 		}
 		else {
-			result.second = { letter.value(), row - 1 };
+			result.to = { letter.value(), row - 1 };
 			break;
 		}
 	}
 
-	if (result.second == Coordinates{ '\0', -1 }) return std::unexpected(CoordinateError::NotACoordinate);
+	if (result.to == Position::Coordinates{ '\0', -1 }) return std::unexpected(CoordinateError::NotACoordinate);
 
 	char extra{};
 	if (sstr >> extra) return std::unexpected(CoordinateError::UndefinedError);
@@ -39,11 +39,11 @@ std::optional<std::string> Position::toNotation(const Position::Coordinates& new
 	if (!Position::isValidCoordinates(new_coordinates)) return {};
 
 	std::string notation{};
-	notation += static_cast<char>(m_coordinates.first + 'a');
-	notation += static_cast<char>(m_coordinates.second + '1');
+	notation += static_cast<char>(m_coordinates.X + 'a');
+	notation += static_cast<char>(m_coordinates.Y + '1');
 
-	notation += static_cast<char>(new_coordinates.first + 'a');
-	notation += static_cast<char>(new_coordinates.second + '1');
+	notation += static_cast<char>(new_coordinates.X + 'a');
+	notation += static_cast<char>(new_coordinates.Y + '1');
 
 	return notation;
 }
@@ -51,7 +51,7 @@ std::optional<std::string> Position::toNotation(const Position::Coordinates& new
 
 
 std::ostream& operator<<(std::ostream& out, const Position::Coordinates& coord) {
-	out << '(' << coord.first << ", " << coord.second << ')';
+	out << '(' << coord.X << ", " << coord.Y << ')';
 
 	return out;
 }
@@ -67,7 +67,7 @@ std::ostream& operator<<(std::ostream& out, const Position& pos) {
 
 
 std::ostream& operator<<(std::ostream& out, const Position::Move& pair) {
-	out << pair.first << '\n' << pair.second;
+	out << pair.from << " -> " << pair.to;
 
 	return out;
 }

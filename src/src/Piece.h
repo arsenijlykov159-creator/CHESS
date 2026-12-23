@@ -68,14 +68,16 @@ public:
 		Piece::setCoordinate(new_coordinates);
 	}
 
+	// для записи ходов в файл или в консоль
 	virtual std::string_view getType() const = 0;
-
 	std::string_view getColor() const { return strColor(m_color); }
 
 	virtual ~Piece() = default;
 
 	virtual bool hasMoved() const { return true; };
 
+	// для проверки цвета и типа
+	Color color() const { return m_color; }
 	virtual PieceType type() const = 0;
 
 };
