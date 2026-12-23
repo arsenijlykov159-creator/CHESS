@@ -40,6 +40,8 @@ private:
 	Data m_data{};
 	Piece::Color m_current_color{ Piece::Color::white };
 
+	Position::Move m_last_pawn_move{};
+
 
 	static constexpr std::array white_icons{ "wP", "wR", "wK", "wB", "wQ", "WK" };
 	static constexpr std::array black_icons{ "bP", "bR", "bK", "bB", "bQ", "BK" };
@@ -47,6 +49,8 @@ private:
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color);
 
 	bool isCastle(const Position::Move& move) const;
+
+	bool isEnPassant(const Position::Move& move) const;
 
 	static Position::Coordinates inWhatSideCastle(const Position::Move& move);
 

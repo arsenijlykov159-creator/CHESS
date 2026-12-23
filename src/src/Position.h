@@ -67,6 +67,8 @@ public:
 
 inline bool operator==(const Position::Coordinates& first, const Position::Coordinates& second) { return (first.X == second.X && first.Y == second.Y); }
 
+inline bool operator==(const Position::Move& first, const Position::Move& second) { return (first.from == second.from && first.to == second.to); }
+
 std::ostream& operator<<(std::ostream& out, const Position::Coordinates& coord);
 
 std::ostream& operator<<(std::ostream& out, const Position::Move& pair);

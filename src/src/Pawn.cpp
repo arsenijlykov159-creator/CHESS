@@ -13,7 +13,9 @@ bool Pawn::isLegalMove(const Board& board, const Position::Coordinates& coordina
 	auto i{ Piece::getCoordinates().X };
 	auto j{ Piece::getCoordinates().Y };
 
+	if (std::abs(diffX) == 1 && std::abs(diffY) == 1) return true;
 	if (diffX != 0) return false;
+
 	if (Piece::color() == Piece::Color::white) {
 		if (!(diffY == 1 || diffY == 2)) return false;
 		if (board.hasPiece(Position::Coordinates{ i, ++j })) return false;

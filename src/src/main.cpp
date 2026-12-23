@@ -78,6 +78,7 @@ int main() {
 		if (!board.makeMove(move)) std::cout << "Ups!\n";
 
 		board.draw();
+
 	}
 
 	

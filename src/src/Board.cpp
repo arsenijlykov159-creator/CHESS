@@ -65,6 +65,7 @@ void Board::draw() const {
 
 		std::cout << "|\n";
 	}
+	std::cout << m_last_pawn_move << '\n';
 
 	std::cout << "   |_______________________|\n   |";
 	for (auto c : letter) std::cout << c << " |";
@@ -79,8 +80,8 @@ bool Board::isMoveCorrect(Position::Move move) {
 	using enum Piece::PieceType;
 	using enum Piece::Color;
 
-	auto start{ m_data[move.from.X + move.from.Y * board_width].get() };
-	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
+	auto start{ getPiecePtr(move.from) };
+	auto end{ getPiecePtr(move.to) };
 
 	if (!start) return false;
 	if (start->color() != m_current_color) return false;
@@ -98,7 +99,15 @@ bool Board::isMoveCorrect(Position::Move move) {
 		return current_rook->isLegalMove(*this, move.from);
 	}
 
-	return start->isLegalMove(*this, move.to);
+	if (isEnPassant(move)) {
+		if (end || start->type() != Piece::PieceType::pawn) return false;
+
+		Position::Move correct_last_move{ (m_current_color == Piece::Color::white) ? Position::Move{{ move.to.X, 6 }, { move.to.X, 4 }} : Position::Move{ { move.to.X, 1 },{ move.to.X, 3 } } };
+		return (m_last_pawn_move == correct_last_move);
+	}
+
+	if (start->isLegalMove(*this, move.to)) return (hasPiece(move.to) ? (getPiecePtr(move.to)->color() != start->color()) : true);
+	else return false;
 }
 
 
@@ -112,15 +121,17 @@ bool Board::makeMove(Position::Move move) {
 	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
 
 	if (!end) {
-	
-		std::cout << "aaa\n";
 		if (isCastle(move)) {
-			std::cout << "bbb\n";
 			auto rook_coordinates{ inWhatSideCastle(move) };
 			int side{ rook_coordinates.X == 0 ? 1 : -1 };
 
 			m_data[rook_coordinates.X + rook_coordinates.Y * board_width]->makeAMove(Position::Coordinates{ move.to.X + side, move.to.Y });
 			std::swap(m_data[rook_coordinates.X + rook_coordinates.Y * board_width], m_data[move.to.X + side + move.to.Y * board_width]);
+		}
+		else if (isEnPassant(move)) {
+			auto diffX{ move.to.X - move.from.X };
+
+			m_data[move.from.X + diffX + move.from.Y * board_width] = nullptr;
 		}
 
 		std::swap(m_data[move.to.X + move.to.Y * board_width], m_data[move.from.X + move.from.Y * board_width]);
@@ -131,27 +142,34 @@ bool Board::makeMove(Position::Move move) {
 
 	start->makeAMove(move.to);
 	m_current_color = (m_current_color == Piece::Color::white ? Piece::Color::black : Piece::Color::white);
+
+	if (start->type() == Piece::PieceType::pawn) m_last_pawn_move = move;
 	return true;
 }
 
 
-// проверяем является ли ход - попыткой рокировки, НЕ проверяем корректность рокировки
+// проверяем является ли ход попыткой рокировки, НЕ проверяем корректность рокировки
 bool Board::isCastle(const Position::Move& move) const {
-	std::cout << move << '\n';
-
 	auto start{ getPiecePtr(move.from) };
-	if (!start) {
-		std::cout << "!start\n"; return false;
-	}
+	if (!start) return false;
+	if (start->type() != Piece::PieceType::king) return false;
+
+	auto diffX{ move.to.X - move.from.X };
+	auto diffY{ move.to.Y - move.from.Y };
+	if (move.from.Y != 0 && move.from.Y != 7) return false;
+	
+	return (diffY == 0 && std::abs(diffX) == 2);
+}
+
+// проверяем является ли ход попыткой взятия на проходе, НЕ проверяем корректность взятия 
+bool Board::isEnPassant(const Position::Move& move) const {
+	auto start{ getPiecePtr(move.from) };
+	auto end{ getPiecePtr(move.to) };
 
 	auto diffX{ move.to.X - move.from.X };
 	auto diffY{ move.to.Y - move.from.Y };
 
-	if (move.from.Y != 0 && move.from.Y != 7) return false;
-	std::cout << "zzz\n";
-	std::cout << (start->type() == Piece::PieceType::king && diffY == 0 && std::abs(diffX) == 2) << '\n';
-	
-	return (start->type() == Piece::PieceType::king && diffY == 0 && std::abs(diffX) == 2);
+	return (!end && start && start->type() == Piece::PieceType::pawn && std::abs(diffX) == 1 && std::abs(diffY) == 1);
 }
 
 
@@ -172,8 +190,6 @@ bool Board::hasPiece(const Position::Coordinates& coordinates) const {
 
 	return m_data[static_cast<std::size_t>(coordinates.X + board_width * coordinates.Y)] != nullptr; 
 }
-
-
 
 const Piece* Board::getPiecePtr(const Position::Coordinates& coordinates) const { 
 	if (!Position::isValidCoordinates(coordinates)) return nullptr;
