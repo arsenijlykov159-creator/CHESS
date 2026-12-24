@@ -19,20 +19,20 @@ bool Pawn::isLegalMove(const Board& board, const Position::Coordinates& coordina
 	if (Piece::color() == Piece::Color::white) {
 		if (!(diffY == 1 || diffY == 2)) return false;
 		if (board.hasPiece(Position::Coordinates{ i, ++j })) return false;
-		if (diffY == 2 && board.hasPiece(Position::Coordinates{ i, ++j })) return false;
+		if (diffY == 2 && (board.hasPiece(Position::Coordinates{ i, ++j }) || Piece::hasMoved())) return false;
 	}
 	else {
 		if (!(diffY == -1 || diffY == -2)) return false;
 		if (board.hasPiece(Position::Coordinates{ i, --j })) return false;
-		if (diffY == 2 && board.hasPiece(Position::Coordinates{ i, --j })) return false;
+		if (diffY == -2 && (board.hasPiece(Position::Coordinates{ i, --j }) || Piece::hasMoved())) return false;
 	}
 
 	return true;
 }
 
 
-void Pawn::makeAMove(const Position::Coordinates& new_coordinates) {
-	Piece::makeAMove(new_coordinates);
-
-	Piece::set_hasMoved(true);
-}
+//void Pawn::makeAMove(const Position::Coordinates& new_coordinates) {
+//	Piece::makeAMove(new_coordinates);
+//
+//	Piece::set_hasMoved(true);
+//}

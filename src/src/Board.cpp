@@ -127,6 +127,8 @@ bool Board::makeMove(Position::Move move) {
 	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
 
 	PiecePtr eatenPiece{};
+	bool prev_hasMoved{ start->hasMoved() };
+	bool wasEnPassant{ false };
 
 	if (!end) {
 		if (isCastle(move)) {
@@ -138,8 +140,9 @@ bool Board::makeMove(Position::Move move) {
 		}
 		else if (isEnPassant(move)) {
 			auto diffX{ move.to.X - move.from.X };
+			eatenPiece = std::move(m_data[move.from.X + diffX + move.from.Y * board_width]);
 
-			m_data[move.from.X + diffX + move.from.Y * board_width] = nullptr;
+			wasEnPassant = true;
 		}
 
 		std::swap(m_data[move.to.X + move.to.Y * board_width], m_data[move.from.X + move.from.Y * board_width]);
@@ -149,11 +152,12 @@ bool Board::makeMove(Position::Move move) {
 		m_data[move.to.X + move.to.Y * board_width] = std::move(m_data[move.from.X + move.from.Y * board_width]);
 	}
 
-	bool prev_hasMoved{ start->hasMoved() };
 	start->makeAMove(move.to);
 
 	if (isKingInCheck(start->color())) {
 		UnDo(move, std::move(eatenPiece), prev_hasMoved);
+
+		if (wasEnPassant) std::swap(m_data[move.to.X + move.from.Y * board_width], m_data[move.to.X + move.to.Y * board_width]);
 		return false;
 	}
 	else {

@@ -30,8 +30,8 @@ bool Rook::isLegalMove(const Board& board, const Position::Coordinates& coordina
 }
 
 
-void Rook::makeAMove(const Position::Coordinates& new_coordinates) {
-	Piece::makeAMove(new_coordinates);
-
-	Piece::set_hasMoved(true);
-}
+//void Rook::makeAMove(const Position::Coordinates& new_coordinates) {
+//	Piece::makeAMove(new_coordinates);
+//
+//	Piece::set_hasMoved(true);
+//}

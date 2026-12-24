@@ -51,6 +51,8 @@ int main() {
 
 	//std::cout << "\033[107m__\033[0m\n";
 
+	//std::stringstream sstr{"e2e4 e7e6 d2d4 d8e7 d4d5 h7h6 d5e6 e7e6 e4e5 f7f5 e5f6"};
+
 	Board board{};
 
 	board.setByDefault();
@@ -84,6 +86,8 @@ int main() {
 		board.draw();
 
 		//std::cout << move.from << '\n';
+
+		//std::cout << std::boolalpha << board.getPiecePtr(move.to)->hasMoved() << '\n';
 
 		
 

@@ -59,7 +59,7 @@ private:
 
 	Position::Coordinates getKing(Piece::Color color) const;
 
-	void UnDo(Position::Move last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
+	void UnDo(const Position::Move& last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
 		using enum Piece::PieceType;
 
 		auto from_index{ last_move.from.X + last_move.from.Y * board_width };

@@ -59,10 +59,11 @@ public:
 
 	virtual bool isLegalMove(const Board&, const Position::Coordinates&) const = 0;
 
-	virtual void makeAMove(const Position::Coordinates& new_coordinates) {
+	void makeAMove(const Position::Coordinates& new_coordinates) {
 		if (!Position::isValidCoordinates(new_coordinates)) return;
 
-		Piece::setCoordinate(new_coordinates);
+		setCoordinate(new_coordinates);
+		set_hasMoved(true);
 	}
 
 	// для записи ходов в файл или в консоль
@@ -70,7 +71,6 @@ public:
 	std::string_view getColor() const { return strColor(m_color); }
 
 	Position::Coordinates getCoordinates() const { return m_position.getCoord(); }
-
 	void setCoordinate(const Position::Coordinates& new_coordinates) { m_position = Position{ new_coordinates }; }
 
 	virtual ~Piece() = default;
