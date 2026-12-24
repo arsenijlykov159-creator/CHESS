@@ -146,7 +146,7 @@ bool Board::makeMove(Position::Move move) {
 	}
 	else {
 		eatenPiece = std::move(m_data[move.to.X + move.to.Y * board_width]);
-		m_data[move.to.X + move.to.Y* board_width] = std::move(m_data[move.from.X + move.from.Y * board_width]);
+		m_data[move.to.X + move.to.Y * board_width] = std::move(m_data[move.from.X + move.from.Y * board_width]);
 	}
 
 	bool prev_hasMoved{ start->hasMoved() };
@@ -154,15 +154,14 @@ bool Board::makeMove(Position::Move move) {
 
 	if (isKingInCheck(start->color())) {
 		UnDo(move, std::move(eatenPiece), prev_hasMoved);
+		return false;
 	}
 	else {
 		m_current_color = (m_current_color == Piece::Color::white ? Piece::Color::black : Piece::Color::white);
-
 		m_last_move = move;
-	}
 
-	
-	return true;
+		return true;
+	}
 }
 
 
