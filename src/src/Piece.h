@@ -33,6 +33,7 @@ public:
 private:
 	Position m_position{};
 	Color m_color{};
+	bool m_hasMoved{ false };
 
 	
 
@@ -52,10 +53,6 @@ protected:
 		return piece_colors[static_cast<std::size_t>(color)];
 	}
 
-	Position::Coordinates getCoordinates() const { return m_position.getCoord(); }
-
-	void setCoordinate(const Position::Coordinates& new_coordinates) { m_position = Position{ new_coordinates }; }
-
 public:
 
 	Piece(Position pos, Color color) : m_position{ pos }, m_color{ color } {}
@@ -72,9 +69,14 @@ public:
 	virtual std::string_view getType() const = 0;
 	std::string_view getColor() const { return strColor(m_color); }
 
+	Position::Coordinates getCoordinates() const { return m_position.getCoord(); }
+
+	void setCoordinate(const Position::Coordinates& new_coordinates) { m_position = Position{ new_coordinates }; }
+
 	virtual ~Piece() = default;
 
-	virtual bool hasMoved() const { return true; };
+	bool hasMoved() const { return m_hasMoved; };
+	void set_hasMoved(bool hasMoved) { m_hasMoved = hasMoved; }
 
 	// для проверки цвета и типа
 	Color color() const { return m_color; }

@@ -9,10 +9,6 @@ class Board;
 
 
 class King final : public Piece {
-private:
-	bool m_hasMoved{};
-
-	
 
 public:
 
@@ -27,15 +23,9 @@ public:
 	bool isLegalMove(const Board& board, const Position::Coordinates& coordinates) const override;
 
 	void makeAMove(const Position::Coordinates& new_coordinates) override {
-		//if (isCastle(new_coordinates)) {
-		//	auto ptr{}
-		//}
-
 		Piece::makeAMove(new_coordinates);
-		m_hasMoved = true;
+		Piece::set_hasMoved(true);
 	}
-
-	bool hasMoved() const override { return m_hasMoved; }
 
 };
 

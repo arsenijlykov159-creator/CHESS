@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 #include <utility>
+#include <optional>
 
 #include "Piece.h"
 #include "Pawn.h"
@@ -40,19 +41,53 @@ private:
 	Data m_data{};
 	Piece::Color m_current_color{ Piece::Color::white };
 
-	Position::Move m_last_pawn_move{};
+	Position::Move m_last_move{};
 
 
 	static constexpr std::array white_icons{ "wP", "wR", "wK", "wB", "wQ", "WK" };
 	static constexpr std::array black_icons{ "bP", "bR", "bK", "bB", "bQ", "BK" };
 
+
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color);
+	//static PiecePtr createPiece(const Piece* piece) { return createPiece(piece->type(), Position{ piece->getCoordinates() }, piece->color()); }
 
 	bool isCastle(const Position::Move& move) const;
 
 	bool isEnPassant(const Position::Move& move) const;
 
 	static Position::Coordinates inWhatSideCastle(const Position::Move& move);
+
+	Position::Coordinates getKing(Piece::Color color) const;
+
+	void UnDo(Position::Move last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
+		using enum Piece::PieceType;
+
+		auto from_index{ last_move.from.X + last_move.from.Y * board_width };
+		auto to_index{ last_move.to.X + last_move.to.Y * board_width };
+		m_data[from_index] = std::move(m_data[to_index]);
+		m_data[to_index] = std::move(eatenPiece);
+
+		m_data[from_index]->setCoordinate(last_move.from);
+		m_data[from_index]->set_hasMoved(prev_hasMoved);
+	}
+
+	// будем считать диагональ нижней (down), если при движении вправо координата Y уменьшается; если увеличивается - диагональ верхняя (up)
+	// будем считать, что фигура сверху (top) короля, если она на одной диагонали с ним, но выше, иначе - фигура снизу короля (bottom)
+	// если фигура на одной вертикали (vertical) или горизонтали (horizontal) с королем, обозначения аналогичные
+	//enum class SameLine {
+	//	NotInSameEmptyLine,
+	//	DownTop,
+	//	DownBottom,
+	//	UpTop,
+	//	UpBottom,
+	//	VerticalTop,
+	//	VerticalBottom,
+	//	HorizontalTop,
+	//	HorizontalBottom,
+	//	max_SameLine,
+	//};
+
+	
 
 public:
 	Board() = default;
@@ -61,17 +96,19 @@ public:
 
 	void draw() const;
 
+	//SameLine isInSameEmptyLineWithKing(const Position::Coordinates& coordinates);
+	//std::string_view str(Board::SameLine sl) const;
+	
 
-
-
-
-	bool isMoveCorrect(Position::Move move);
+	bool isMoveCorrect(Position::Move move) const;
 
 	bool makeMove(Position::Move move);
 
 	bool hasPiece(const Position::Coordinates& coordinates) const;
 
 	const Piece* getPiecePtr(const Position::Coordinates& coordinates) const;
+
+	bool isKingInCheck(Piece::Color color) const;
 };
 
 

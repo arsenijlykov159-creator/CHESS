@@ -34,5 +34,5 @@ bool Pawn::isLegalMove(const Board& board, const Position::Coordinates& coordina
 void Pawn::makeAMove(const Position::Coordinates& new_coordinates) {
 	Piece::makeAMove(new_coordinates);
 
-	m_hasMoved = true;
+	Piece::set_hasMoved(true);
 }

@@ -9,9 +9,6 @@ class Board;
 
 
 class Pawn final : public Piece {
-private:
-	bool m_hasMoved{ false };
-
 public:
 
 	Pawn(Position pos, Color color) : Piece(pos, color) {}

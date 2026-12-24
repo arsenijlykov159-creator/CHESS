@@ -77,9 +77,15 @@ int main() {
 
 		std::cout << move << '\n';
 
+		//std::cout << board.str(board.isInSameEmptyLineWithKing(move.from)) << '\n';
+
 		if (!board.makeMove(move)) std::cout << "Ups!\n";
 
 		board.draw();
+
+		//std::cout << move.from << '\n';
+
+		
 
 	}
 
