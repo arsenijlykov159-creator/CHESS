@@ -81,9 +81,19 @@ int main() {
 
 		//std::cout << board.str(board.isInSameEmptyLineWithKing(move.from)) << '\n';
 
-		if (!board.makeMove(move)) std::cout << "Ups!\n";
+		auto after_move{ board.makeMove(move) };
+		if (!after_move) {
+			std::cout << "Ups!\n";
+			continue;
+		}
 
 		board.draw();
+
+		switch (after_move.value()) {
+		case Board::AfterMove::Check: std::cout << "\nCheck!\n"; break;
+		case Board::AfterMove::Mate: std::cout << "\nWIN!!!\n"; break;
+		case Board::AfterMove::Stalemate: std::cout << "___Draw___\n"; break;
+		}
 
 		//std::cout << move.from << '\n';
 

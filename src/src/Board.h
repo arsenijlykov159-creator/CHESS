@@ -5,6 +5,7 @@
 #include <memory>
 #include <utility>
 #include <optional>
+#include <vector>
 
 #include "Piece.h"
 #include "Pawn.h"
@@ -71,6 +72,8 @@ private:
 		m_data[from_index]->set_hasMoved(prev_hasMoved);
 	}
 
+	//std::vector<const Piece*> allPiecesCanMoveTo(const Position::Coordinates& coordinates, Piece::Color color) const;
+
 	// будем считать диагональ нижней (down), если при движении вправо координата Y уменьшается; если увеличивается - диагональ верхняя (up)
 	// будем считать, что фигура сверху (top) короля, если она на одной диагонали с ним, но выше, иначе - фигура снизу короля (bottom)
 	// если фигура на одной вертикали (vertical) или горизонтали (horizontal) с королем, обозначения аналогичные
@@ -98,17 +101,27 @@ public:
 
 	//SameLine isInSameEmptyLineWithKing(const Position::Coordinates& coordinates);
 	//std::string_view str(Board::SameLine sl) const;
+
+	enum class AfterMove {
+		Quite,
+		Mate,
+		Check,
+		Stalemate,
+		max_AfterMove,
+	};
 	
 
 	bool isMoveCorrect(Position::Move move) const;
 
-	bool makeMove(Position::Move move);
+	std::optional<Board::AfterMove> makeMove(Position::Move move);
 
 	bool hasPiece(const Position::Coordinates& coordinates) const;
 
 	const Piece* getPiecePtr(const Position::Coordinates& coordinates) const;
 
-	bool isKingInCheck(Piece::Color color) const;
+	std::optional<const Piece*> isKingInCheck(Piece::Color color) const;
+
+	bool isCheckMate(Piece::Color color);
 };
 
 
