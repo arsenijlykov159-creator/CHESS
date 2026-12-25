@@ -130,6 +130,7 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 	PiecePtr eatenPiece{};
 	bool prev_hasMoved{ start->hasMoved() };
 	bool wasEnPassant{ false };
+	bool isNewPiece{};
 
 	Board::AfterMove condition{};
 
@@ -149,7 +150,7 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 
 			wasEnPassant = true;
 		}
-
+		
 		std::swap(m_data[move.to.X + move.to.Y * board_width], m_data[move.from.X + move.from.Y * board_width]);
 	}
 	else {
@@ -157,6 +158,7 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 		m_data[move.to.X + move.to.Y * board_width] = std::move(m_data[move.from.X + move.from.Y * board_width]);
 	}
 
+	if (start->type() == Piece::PieceType::pawn && ((move.to.Y == 7 && m_current_color == Piece::Color::white) || (move.to.Y == 0 && m_current_color == Piece::Color::black))) isNewPiece = true;
 	start->makeAMove(move.to);
 
 	if (isKingInCheck(start->color())) {
@@ -166,6 +168,8 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 		return {};
 	}
 	else {
+		if (isNewPiece) m_data[move.to.X + move.to.Y * board_width] = createPiece(Piece::PieceType::queen, Position{ move.to }, m_current_color);
+
 		m_current_color = (m_current_color == Piece::Color::white ? Piece::Color::black : Piece::Color::white);
 		m_last_move = move;
 
@@ -389,6 +393,9 @@ bool Board::isCheckMate(Piece::Color color) {
 						m_data[index_from] = std::move(m_data[index_to]);
 						m_data[index_from]->makeAMove({ i, j });
 						m_data[index_to] = std::move(temp);
+
+						if (!hasMoved_from) m_data[index_from]->set_hasMoved(false);
+						if (m_data[index_to] && !hasMoved_to.value()) m_data[index_to]->set_hasMoved(false);
 					}
 				}
 			}
