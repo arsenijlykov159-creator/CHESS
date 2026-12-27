@@ -1,7 +1,7 @@
 #if !defined(PIECE_H)
 #define PIECE_H
 
-#include "Position.h"
+#include "../Position.h"
 #include <iostream>
 #include <string_view>
 #include <array>

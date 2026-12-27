@@ -1,5 +1,5 @@
-#include "Pawn.h"
-#include "Board.h"
+#include "../Pieces_declaration/Pawn.h"
+#include "../Board.h"
 
 
 

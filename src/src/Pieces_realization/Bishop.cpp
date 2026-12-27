@@ -1,5 +1,5 @@
-#include "Bishop.h"
-#include "Board.h"
+#include "../Pieces_declaration/Bishop.h"
+#include "../Board.h"
 
 
 

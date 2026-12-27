@@ -1,5 +1,5 @@
-#include "King.h"
-#include "Board.h"
+#include "../Pieces_declaration/King.h"
+#include "../Board.h"
 
 
 bool King::isLegalMove(const Board& board, const Position::Coordinates& coordinates) const {

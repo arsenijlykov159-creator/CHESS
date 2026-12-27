@@ -1,5 +1,5 @@
-#include "Rook.h"
-#include "Board.h"
+#include "../Pieces_declaration/Rook.h"
+#include "../Board.h"
 
 
 

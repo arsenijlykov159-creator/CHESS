@@ -1,5 +1,5 @@
-#include "Knight.h"
-#include "Board.h"
+#include "../Pieces_declaration/Knight.h"
+#include "../Board.h"
 
 
 

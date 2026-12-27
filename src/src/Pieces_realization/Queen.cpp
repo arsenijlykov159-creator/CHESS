@@ -1,5 +1,5 @@
-#include "Queen.h"
-#include "Board.h"
+#include "../Pieces_declaration/Queen.h"
+#include "../Board.h"
 
 
 
