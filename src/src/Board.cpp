@@ -100,7 +100,13 @@ bool Board::isMoveCorrect(Position::Move move) const {
 
 		auto rook_coordinates{ inWhatSideCastle(move) };
 		auto current_rook{ getPiecePtr(rook_coordinates) };
+		if (!current_rook) return false;
 		if (!(current_rook->color() == start->color() && !current_rook->hasMoved())) return false;
+
+		for (int i{ std::min(move.from.X, rook_coordinates.X) + 1 }; i < std::max(move.from.X, rook_coordinates.X); ++i) {
+			std::cout << "a\n";
+			if (isUnderAtack({ i, start->getCoordinates().Y }, (m_current_color == Piece::Color::white ? Piece::Color::black : Piece::Color::white))) return false;
+		}
 
 		return current_rook->isLegalMove(*this, move.from);
 	}
@@ -127,12 +133,10 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 	auto start{ m_data[move.from.X + move.from.Y * board_width].get() };
 	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
 
-	PiecePtr eatenPiece{};
+	PiecePtr eatenPiece{ nullptr };
 	bool prev_hasMoved{ start->hasMoved() };
 	bool wasEnPassant{ false };
 	bool isNewPiece{};
-
-	Board::AfterMove condition{};
 
 	if (isCastle(move) && isKingInCheck(m_current_color)) return {};
 
@@ -141,7 +145,7 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 			auto rook_coordinates{ inWhatSideCastle(move) };
 			int side{ rook_coordinates.X == 0 ? 1 : -1 };
 
-			m_data[rook_coordinates.X + rook_coordinates.Y * board_width]->makeAMove(Position::Coordinates{ move.to.X + side, move.to.Y });
+			m_data[rook_coordinates.X + rook_coordinates.Y * board_width]->makeAMove({ move.to.X + side, move.to.Y });
 			std::swap(m_data[rook_coordinates.X + rook_coordinates.Y * board_width], m_data[move.to.X + side + move.to.Y * board_width]);
 		}
 		else if (isEnPassant(move)) {
@@ -307,7 +311,7 @@ Position::Coordinates Board::getKing(Piece::Color color) const {
 
 
 // есть ли шах королю прямо сейчас
-std::optional<const Piece*> Board::isKingInCheck(Piece::Color color) const {
+bool Board::isKingInCheck(Piece::Color color) const {
 	Position::Coordinates king_coordinates{};
 
 	try {
@@ -319,10 +323,10 @@ std::optional<const Piece*> Board::isKingInCheck(Piece::Color color) const {
 	for (std::size_t i{ 0 }; i < board_width * board_width; ++i) {
 		if (!m_data[i] || m_data[i]->color() == color) continue;
 
-		if (m_data[i]->isLegalMove(*this, king_coordinates)) return m_data[i].get();
+		if (m_data[i]->isLegalMove(*this, king_coordinates)) return true;
 	}
 
-	return {};
+	return false;
 }
 
 
@@ -419,3 +423,17 @@ bool Board::isCheckMate(Piece::Color color) {
 //
 //	return result;
 //}
+
+
+
+bool Board::isUnderAtack(Position::Coordinates coordinates, Piece::Color color) const {
+	for (int i{ 0 }; i < board_width * board_width; ++i) {
+		auto piece{ getPiecePtr(i) };
+		if (!piece || piece->color() != color) continue;
+
+		if (piece->type() == Piece::PieceType::pawn && piece->getCoordinates().X == coordinates.X) continue;
+		if (piece->isLegalMove(*this, coordinates)) return true;
+	}
+
+	return false;
+}

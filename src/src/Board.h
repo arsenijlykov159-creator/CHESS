@@ -72,6 +72,8 @@ private:
 		m_data[from_index]->set_hasMoved(prev_hasMoved);
 	}
 
+	bool isUnderAtack(Position::Coordinates coordinates, Piece::Color color) const;
+
 	//std::vector<const Piece*> allPiecesCanMoveTo(const Position::Coordinates& coordinates, Piece::Color color) const;
 
 	// будем считать диагональ нижней (down), если при движении вправо координата Y уменьшается; если увеличивается - диагональ верхняя (up)
@@ -118,8 +120,12 @@ public:
 	bool hasPiece(const Position::Coordinates& coordinates) const;
 
 	const Piece* getPiecePtr(const Position::Coordinates& coordinates) const;
+	const Piece* getPiecePtr(int index) const {
+		if (index >= board_width * board_width || index < 0) return nullptr;
+		return getPiecePtr({ index % board_width, index / board_width }); 
+	}
 
-	std::optional<const Piece*> isKingInCheck(Piece::Color color) const;
+	bool isKingInCheck(Piece::Color color) const;
 
 	bool isCheckMate(Piece::Color color);
 };
