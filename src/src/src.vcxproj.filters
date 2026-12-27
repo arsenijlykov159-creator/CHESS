@@ -83,5 +83,11 @@
     <ClInclude Include="Rook.h">
       <Filter>Файлы заголовков\Pieces_declaration</Filter>
     </ClInclude>
+    <ClInclude Include="Renderer.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="ChessBoardRenderer.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

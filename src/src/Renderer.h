@@ -1,5 +1,5 @@
-#if !defined(RENDERER_H)
-#define RENDERER_H
+#if !defined(IRENDERER_H)
+#define IRENDERER_H
 
 #include <array>
 

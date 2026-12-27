@@ -2,7 +2,6 @@
 #include <sstream>
 #include "Position.h"
 #include "Support.h"
-#include "Knight.h"
 #include "Board.h"
 
 

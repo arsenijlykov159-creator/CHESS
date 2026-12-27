@@ -7,13 +7,13 @@
 #include <optional>
 #include <vector>
 
-#include "Piece.h"
-#include "Pawn.h"
-#include "Rook.h"
-#include "Knight.h"
-#include "Bishop.h"
-#include "Queen.h"
-#include "King.h"
+#include "Pieces_declaration/Piece.h"
+#include "Pieces_declaration/Pawn.h"
+#include "Pieces_declaration/Rook.h"
+#include "Pieces_declaration/Knight.h"
+#include "Pieces_declaration/Bishop.h"
+#include "Pieces_declaration/Queen.h"
+#include "Pieces_declaration/King.h"
 #include "Position.h"
 
 
