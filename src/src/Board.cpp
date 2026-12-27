@@ -37,45 +37,45 @@ void Board::setByDefault() {
 
 
 
-void Board::draw() const {
-	for (auto _{ 0 }; _ < 25; ++_) std::cout << '\n';
-
-	static constexpr std::array letter{ 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H' };
-
-	std::cout << "   _________________________\n";
-
-	for (int i{ 7 }; i >= 0; --i) {
-		std::cout << ' ' << i + 1 << " |";
-
-		bool isStart{ true };
-		for (std::size_t j{ 0 }; j < board_width; ++j) {
-			auto temp{ m_data[j + i * board_width].get() };
-
-			if (!temp) std::cout << (isStart ? '\0' : '|') << ((j + i) % 2 == 0 ? "__" : "\033[107m__\033[0m");
-			else {
-				std::string current_symbol{};
-				if ((i + j) % 2 == 0) current_symbol = (temp->color() == Piece::Color::white ? white_icons[static_cast<std::size_t>(temp->type()) - 1] : black_icons[static_cast<std::size_t>(temp->type()) - 1]);
-				else {
-					current_symbol += "\033[30;107m";
-					current_symbol += (temp->color() == Piece::Color::white ? white_icons[static_cast<std::size_t>(temp->type()) - 1] : black_icons[static_cast<std::size_t>(temp->type()) - 1]);
-					current_symbol += "\033[0m";
-				}
-
-				if (temp->color() == Piece::Color::white) {
-					std::cout << (isStart ? '\0' : '|') << current_symbol;
-				}
-				else std::cout << (isStart ? '\0' : '|') << current_symbol;
-			}
-
-			isStart = false;
-		}
-
-		std::cout << "|\n";
-	}
-
-	std::cout << "   |_______________________|\n   |";
-	for (auto c : letter) std::cout << c << " |";
-}
+//void Board::draw() const {
+//	for (auto _{ 0 }; _ < 25; ++_) std::cout << '\n';
+//
+//	static constexpr std::array letter{ 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H' };
+//
+//	std::cout << "   _________________________\n";
+//
+//	for (int i{ 7 }; i >= 0; --i) {
+//		std::cout << ' ' << i + 1 << " |";
+//
+//		bool isStart{ true };
+//		for (std::size_t j{ 0 }; j < board_width; ++j) {
+//			auto temp{ m_data[j + i * board_width].get() };
+//
+//			if (!temp) std::cout << (isStart ? '\0' : '|') << ((j + i) % 2 == 0 ? "__" : "\033[107m__\033[0m");
+//			else {
+//				std::string current_symbol{};
+//				if ((i + j) % 2 == 0) current_symbol = (temp->color() == Piece::Color::white ? white_icons[static_cast<std::size_t>(temp->type()) - 1] : black_icons[static_cast<std::size_t>(temp->type()) - 1]);
+//				else {
+//					current_symbol += "\033[30;107m";
+//					current_symbol += (temp->color() == Piece::Color::white ? white_icons[static_cast<std::size_t>(temp->type()) - 1] : black_icons[static_cast<std::size_t>(temp->type()) - 1]);
+//					current_symbol += "\033[0m";
+//				}
+//
+//				if (temp->color() == Piece::Color::white) {
+//					std::cout << (isStart ? '\0' : '|') << current_symbol;
+//				}
+//				else std::cout << (isStart ? '\0' : '|') << current_symbol;
+//			}
+//
+//			isStart = false;
+//		}
+//
+//		std::cout << "|\n";
+//	}
+//
+//	std::cout << "   |_______________________|\n   |";
+//	for (auto c : letter) std::cout << c << " |";
+//}
 
 
 
@@ -251,65 +251,6 @@ Position::Coordinates Board::getKing(Piece::Color color) const {
 }
 
 
-//Board::SameLine Board::isInSameEmptyLineWithKing(const Position::Coordinates& coordinates) {
-//	using enum Board::SameLine;
-//
-//	if (!Position::isValidCoordinates(coordinates)) return NotInSameEmptyLine;
-//
-//	auto piece{ getPiecePtr(coordinates) };
-//	if (!piece) return NotInSameEmptyLine;
-//
-//	Position::Coordinates king_coordinates{};
-//	try {
-//		king_coordinates = getKing(piece->color());
-//	}
-//	catch (const std::logic_error& error) { std::cerr << error.what() << '\n'; std::exit(1); }
-//	catch (...) { std::cerr << "Unexpected error!\n"; std::exit(2); }
-//
-//	auto diffX{ piece->getCoordinates().X - king_coordinates.X };
-//	auto diffY{ piece->getCoordinates().Y - king_coordinates.Y };
-//
-//	if (diffX == 0 && diffY == 0) return NotInSameEmptyLine;
-//	if (!(diffX == 0 || diffY == 0 || std::abs(diffX) == std::abs(diffY))) return NotInSameEmptyLine;
-//
-//	// сначала копируем нынешнюю фигуру в новый указатель, затем ставим на место прежней фигуры ферзя и проверяем, что на линии нет других фигур, после чего снова возвращаем прежнюю фигуру на доску
-//	auto index{ static_cast<std::size_t>(coordinates.X + coordinates.Y * board_width) };
-//
-//	PiecePtr temp{ std::move(m_data[index])};
-//	m_data[index] = createPiece(Piece::PieceType::queen, Position{ coordinates }, piece->color());
-//	if (!m_data[index]->isLegalMove(*this, king_coordinates)) {
-//		m_data[index] = std::move(temp);
-//		return NotInSameEmptyLine;
-//	}
-//	m_data[index] = std::move(temp);
-//	
-//
-//	if (diffX == 0) return (diffY > 0 ? VerticalTop : VerticalBottom);
-//	if (diffY == 0) return (diffX > 0 ? HorizontalTop : HorizontalBottom);
-//	
-//	// если дошли до сюда, то std::abs(diffX) == std::abs(diffY)
-//	if (diffX > 0) return (diffY > 0 ? UpTop : DownTop);
-//	return (diffY > 0 ? DownBottom : UpBottom);
-//}
-
-
-//std::string_view Board::str(Board::SameLine sl) const {
-//	switch (sl) {
-//	case SameLine::NotInSameEmptyLine: return "NotInSameEmptyLine";
-//	case SameLine::DownTop:            return "DownTop";
-//	case SameLine::DownBottom:         return "DownBottom";
-//	case SameLine::UpTop:              return "UpTop";
-//	case SameLine::UpBottom:           return "UpBottom";
-//	case SameLine::VerticalTop:        return "VerticalTop";
-//	case SameLine::VerticalBottom:     return "VerticalBottom";
-//	case SameLine::HorizontalTop:      return "HorizontalTop";
-//	case SameLine::HorizontalBottom:   return "HorizontalBottom";
-//	case SameLine::max_SameLine:       return "max_SameLine";
-//	}
-//	return "Unknown";
-//}
-
-
 // есть ли шах королю прямо сейчас
 bool Board::isKingInCheck(Piece::Color color) const {
 	Position::Coordinates king_coordinates{};
@@ -328,39 +269,6 @@ bool Board::isKingInCheck(Piece::Color color) const {
 
 	return false;
 }
-
-
-
-//bool Board::isCheckMate(Piece::Color color) const{
-//	auto isCheck{ isKingInCheck(color) };
-//	if (!isCheck) return false;
-//
-//	Position::Coordinates king_coordinates{};
-//
-//	try {
-//		king_coordinates = getKing(color);
-//	}
-//	catch (const std::logic_error& lerror) { std::cerr << lerror.what() << '\n'; std::exit(1); }
-//	catch (...) { std::cerr << "Unknown error!\n"; std::exit(-1); }
-//
-//	for (int i{ -1 }; i < 2; ++i) {
-//		for (int j{ -1 }; j < 2; ++j) {
-//			if (isMoveCorrect(Position::Move{king_coordinates, Position::Coordinates{king_coordinates.X + i, king_coordinates.Y + j}})) return false;
-//		}
-//	}
-//
-//	auto diffX{ isCheck.value()->getCoordinates().X - king_coordinates.X };
-//	auto diffY{ isCheck.value()->getCoordinates().Y - king_coordinates.Y };
-//	auto i{ diffX >= 0 ? (diffX > 0 ? 1 : 0) : -1 };
-//	auto j{ diffY >= 0 ? (diffY > 0 ? 1 : 0) : -1 };
-//
-//	for (Position::Coordinates k{ king_coordinates.X + i, king_coordinates.Y + j }; k != isCheck.value()->getCoordinates(); k.X += i, k.Y += j) {
-//		auto any_pieces{ allPiecesCanMoveTo(k, color) };
-//		if (!any_pieces.empty()) return false;
-//	}
-//
-//	return allPiecesCanMoveTo(isCheck.value()->getCoordinates(), color).empty();
-//}
 
 
 
@@ -408,21 +316,6 @@ bool Board::isCheckMate(Piece::Color color) {
 
 	return true;
 }
-
-
-//std::vector<const Piece*> Board::allPiecesCanMoveTo(const Position::Coordinates& coordinates, Piece::Color color) const {
-//	if (!Position::isValidCoordinates(coordinates)) return {};
-//	std::vector<const Piece*> result{};
-//
-//	for (int i{ 0 }; i < board_width * board_width; ++i) {
-//		auto piece{ m_data[i].get() };
-//		if (!piece) continue;
-//
-//		if (piece->color() == color && piece->isLegalMove(*this, coordinates)) result.push_back(piece);
-//	}
-//
-//	return result;
-//}
 
 
 

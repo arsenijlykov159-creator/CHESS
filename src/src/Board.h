@@ -38,6 +38,14 @@ public:
 		static constexpr Position::Coordinates BLACK_ROOK{ 7, 7 };
 	};
 
+	enum class AfterMove {
+		Quite,
+		Mate,
+		Check,
+		Stalemate,
+		max_AfterMove,
+	};
+
 private:
 	Data m_data{};
 	Piece::Color m_current_color{ Piece::Color::white };
@@ -45,12 +53,7 @@ private:
 	Position::Move m_last_move{};
 
 
-	static constexpr std::array white_icons{ "wP", "wR", "wK", "wB", "wQ", "WK" };
-	static constexpr std::array black_icons{ "bP", "bR", "bK", "bB", "bQ", "BK" };
-
-
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color);
-	//static PiecePtr createPiece(const Piece* piece) { return createPiece(piece->type(), Position{ piece->getCoordinates() }, piece->color()); }
 
 	bool isCastle(const Position::Move& move) const;
 
@@ -74,44 +77,19 @@ private:
 
 	bool isUnderAtack(Position::Coordinates coordinates, Piece::Color color) const;
 
-	//std::vector<const Piece*> allPiecesCanMoveTo(const Position::Coordinates& coordinates, Piece::Color color) const;
+	bool isKingInCheck(Piece::Color color) const;
 
-	// будем считать диагональ нижней (down), если при движении вправо координата Y уменьшается; если увеличивается - диагональ верхняя (up)
-	// будем считать, что фигура сверху (top) короля, если она на одной диагонали с ним, но выше, иначе - фигура снизу короля (bottom)
-	// если фигура на одной вертикали (vertical) или горизонтали (horizontal) с королем, обозначения аналогичные
-	//enum class SameLine {
-	//	NotInSameEmptyLine,
-	//	DownTop,
-	//	DownBottom,
-	//	UpTop,
-	//	UpBottom,
-	//	VerticalTop,
-	//	VerticalBottom,
-	//	HorizontalTop,
-	//	HorizontalBottom,
-	//	max_SameLine,
-	//};
+	bool isCheckMate(Piece::Color color);
 
-	
 
 public:
+
 	Board() = default;
 
 	void setByDefault();
 
-	void draw() const;
 
-	//SameLine isInSameEmptyLineWithKing(const Position::Coordinates& coordinates);
-	//std::string_view str(Board::SameLine sl) const;
-
-	enum class AfterMove {
-		Quite,
-		Mate,
-		Check,
-		Stalemate,
-		max_AfterMove,
-	};
-	
+	const Data& get() const { return m_data; }
 
 	bool isMoveCorrect(Position::Move move) const;
 
@@ -124,10 +102,6 @@ public:
 		if (index >= board_width * board_width || index < 0) return nullptr;
 		return getPiecePtr({ index % board_width, index / board_width }); 
 	}
-
-	bool isKingInCheck(Piece::Color color) const;
-
-	bool isCheckMate(Piece::Color color);
 };
 
 

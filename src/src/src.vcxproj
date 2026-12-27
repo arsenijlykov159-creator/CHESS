@@ -148,6 +148,7 @@
     <ClCompile Include="Pieces_realization\Queen.cpp" />
     <ClCompile Include="Pieces_realization\Rook.cpp" />
     <ClCompile Include="Position.cpp" />
+    <ClCompile Include="Render\ChessBoardRenderer.cpp" />
     <ClCompile Include="Support.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -160,6 +161,7 @@
     <ClInclude Include="Pieces_declaration\Queen.h" />
     <ClInclude Include="Pieces_declaration\Rook.h" />
     <ClInclude Include="Position.h" />
+    <ClInclude Include="Render\ChessBoardRenderer.h" />
     <ClInclude Include="Render\Renderer.h" />
     <ClInclude Include="Support.h" />
   </ItemGroup>
