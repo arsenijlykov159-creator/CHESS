@@ -42,4 +42,5 @@ void CBRenderer::print() const {
 
 	std::cout << "   |_______________________|\n   |";
 	for (auto c : letter) std::cout << c << " |";
+	std::cout << '\n';
 }

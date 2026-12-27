@@ -91,6 +91,8 @@ public:
 
 	const Data& get() const { return m_data; }
 
+	Piece::Color currentColor() const { return m_current_color; }
+
 	bool isMoveCorrect(Position::Move move) const;
 
 	std::optional<Board::AfterMove> makeMove(Position::Move move);

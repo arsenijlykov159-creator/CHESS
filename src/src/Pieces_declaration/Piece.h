@@ -42,16 +42,7 @@ private:
 
 	static constexpr std::array piece_colors{ "unknown_color"sv, "white"sv, "black"sv };
 	static_assert(piece_colors.size() == static_cast<std::size_t>(Color::max_color) && "Piece: array _piece_colors_ does not cover all the pieces colors");
-
-protected:
-
-	static std::string_view strType(PieceType type) {
-		return piece_types[static_cast<std::size_t>(type)];
-	}
-
-	static std::string_view strColor(Color color) {
-		return piece_colors[static_cast<std::size_t>(color)];
-	}
+	
 
 public:
 
@@ -82,8 +73,20 @@ public:
 	Color color() const { return m_color; }
 	virtual PieceType type() const = 0;
 
+
+	friend std::string_view strType(PieceType type);
+	friend std::string_view strColor(Color color);
+
 };
 
+
+inline std::string_view strType(Piece::PieceType type) {
+	return Piece::piece_types[static_cast<std::size_t>(type)];
+}
+
+inline std::string_view strColor(Piece::Color color) {
+	return Piece::piece_colors[static_cast<std::size_t>(color)];
+}
 
 
 
