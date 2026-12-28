@@ -183,6 +183,7 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 
 		if (isCheckMate(m_current_color)) return Mate;
 		if (isKingInCheck(m_current_color)) return Check;
+		if (isStalemate(m_current_color)) return Stalemate;
 		return Quite;
 	}
 }
@@ -322,6 +323,13 @@ bool Board::hasAnyMove(Piece::Color color) {
 
 bool Board::isCheckMate(Piece::Color color) {
 	if (!isKingInCheck(color)) return false;
+
+	return !hasAnyMove(color);
+}
+
+
+bool Board::isStalemate(Piece::Color color) {
+	if (isKingInCheck(color)) return false;
 
 	return !hasAnyMove(color);
 }

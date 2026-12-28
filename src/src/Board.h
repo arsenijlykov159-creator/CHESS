@@ -67,6 +67,8 @@ private:
 
 	bool isCheckMate(Piece::Color color);
 
+	bool isStalemate(Piece::Color color);
+
 	bool hasAnyMove(Piece::Color color);
 
 
