@@ -275,10 +275,7 @@ bool Board::isKingInCheck(Piece::Color color) const {
 }
 
 
-
-bool Board::isCheckMate(Piece::Color color) {
-	if (!isKingInCheck(color)) return false;
-
+bool Board::hasAnyMove(Piece::Color color) {
 	for (int i{ 0 }; i < board_width; ++i) {
 		for (int j{ 0 }; j < board_width; ++j) {
 			auto piece{ getPiecePtr({ i, j }) };
@@ -295,7 +292,7 @@ bool Board::isCheckMate(Piece::Color color) {
 					if (isMoveCorrect(Position::Move{ { i, j },{ k, n } })) {
 						auto temp{ std::move(m_data[index_to]) };
 						m_data[index_to] = std::move(m_data[index_from]);
-						m_data[index_to]->makeAMove({k, n});
+						m_data[index_to]->makeAMove({ k, n });
 
 						if (!isKingInCheck(color)) {
 							m_data[index_from] = std::move(m_data[index_to]);
@@ -306,6 +303,7 @@ bool Board::isCheckMate(Piece::Color color) {
 							if (m_data[index_to] && !hasMoved_to.value()) m_data[index_to]->set_hasMoved(false);
 							return false;
 						}
+
 						m_data[index_from] = std::move(m_data[index_to]);
 						m_data[index_from]->makeAMove({ i, j });
 						m_data[index_to] = std::move(temp);
@@ -318,7 +316,14 @@ bool Board::isCheckMate(Piece::Color color) {
 		}
 	}
 
-	return true;
+	return false;
+}
+
+
+bool Board::isCheckMate(Piece::Color color) {
+	if (!isKingInCheck(color)) return false;
+
+	return !hasAnyMove(color);
 }
 
 
