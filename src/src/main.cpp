@@ -4,6 +4,7 @@
 #include "Support.h"
 #include "Board.h"
 #include "Render/ChessBoardRenderer.h"
+#include "../src/Bot/Analyzer.h"
 
 
 
@@ -21,25 +22,33 @@ int main() {
 	CBRenderer CB_renderer{ board.get() };
 	CB_renderer.print();
 
+	Analyzer analyzer{};
+
 	bool isCheckmate{ false };
 
 	while (!isCheckmate) {
-		std::cout << '\n';
 
-		std::string current_move{ Support::getMoveFromUser() };
+		Position::Move move{};
 
-		auto result{ Position::fromNotation(current_move) };
+		if (board.currentColor() == Piece::Color::black) move = analyzer.getBestMove(board, board.currentColor(), 3);
+		else {
+			std::cout << '\n';
 
-		if (!result && result.error() == Position::CoordinateError::NotACoordinate) {
-			std::cout << "That's not a coordinate! Enter the coordinate according to the template: <letter + number  letter + number>.\n";
-			continue;
+			std::string current_move{ Support::getMoveFromUser() };
+
+			auto result{ Position::fromNotation(current_move) };
+
+			if (!result && result.error() == Position::CoordinateError::NotACoordinate) {
+				std::cout << "That's not a coordinate! Enter the coordinate according to the template: <letter + number  letter + number>.\n";
+				continue;
+			}
+			else if (!result && result.error() == Position::CoordinateError::UndefinedError) {
+				std::cout << "Something went wrong!\n";
+				continue;
+			}
+
+			move = result.value();
 		}
-		else if (!result && result.error() == Position::CoordinateError::UndefinedError) {
-			std::cout << "Something went wrong!\n";
-			continue;
-		}
-
-		Position::Move move{ result.value() };
 
 		auto after_move{ board.makeMove(move) };
 		if (!after_move) {
@@ -48,6 +57,8 @@ int main() {
 		}
 
 		CB_renderer.print();
+
+		
 
 		switch (after_move.value()) {
 		case Board::AfterMove::Check: {

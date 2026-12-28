@@ -89,5 +89,7 @@ inline std::string_view strColor(Piece::Color color) {
 }
 
 
+inline Piece::Color operator!(Piece::Color color) { return (color == Piece::Color::white ? Piece::Color::black : (color == Piece::Color::black ? Piece::Color::white : Piece::Color::unknown_color)); }
+
 
 #endif

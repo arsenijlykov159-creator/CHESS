@@ -19,7 +19,6 @@
 
 
 
-
 class Board {
 public:
 	static constexpr int board_width{ 8 };
@@ -47,6 +46,8 @@ public:
 	};
 
 private:
+	friend class Analyzer;
+
 	Data m_data{};
 	Piece::Color m_current_color{ Piece::Color::white };
 
@@ -54,26 +55,11 @@ private:
 
 
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color);
-
-	bool isCastle(const Position::Move& move) const;
-
-	bool isEnPassant(const Position::Move& move) const;
+	static PiecePtr createPiece(const Piece* ptr) { return (ptr ? createPiece(ptr->type(), Position{ ptr->getCoordinates() }, ptr->color()) : nullptr); }
 
 	static Position::Coordinates inWhatSideCastle(const Position::Move& move);
 
 	Position::Coordinates getKing(Piece::Color color) const;
-
-	void UnDo(const Position::Move& last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
-		using enum Piece::PieceType;
-
-		auto from_index{ last_move.from.X + last_move.from.Y * board_width };
-		auto to_index{ last_move.to.X + last_move.to.Y * board_width };
-		m_data[from_index] = std::move(m_data[to_index]);
-		m_data[to_index] = std::move(eatenPiece);
-
-		m_data[from_index]->setCoordinate(last_move.from);
-		m_data[from_index]->set_hasMoved(prev_hasMoved);
-	}
 
 	bool isUnderAtack(Position::Coordinates coordinates, Piece::Color color) const;
 
@@ -93,9 +79,24 @@ public:
 
 	Piece::Color currentColor() const { return m_current_color; }
 
+	bool isCastle(const Position::Move& move) const;
+
+	bool isEnPassant(const Position::Move& move) const;
+
 	bool isMoveCorrect(Position::Move move) const;
 
 	std::optional<Board::AfterMove> makeMove(Position::Move move);
+	void UnDo(const Position::Move& last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
+		using enum Piece::PieceType;
+
+		auto from_index{ last_move.from.X + last_move.from.Y * board_width };
+		auto to_index{ last_move.to.X + last_move.to.Y * board_width };
+		m_data[from_index] = std::move(m_data[to_index]);
+		m_data[to_index] = std::move(eatenPiece);
+
+		m_data[from_index]->setCoordinate(last_move.from);
+		m_data[from_index]->set_hasMoved(prev_hasMoved);
+	}
 
 	bool hasPiece(const Position::Coordinates& coordinates) const;
 

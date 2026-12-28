@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Board.cpp" />
+    <ClCompile Include="Bot\Analyzer.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Pieces_realization\Bishop.cpp" />
     <ClCompile Include="Pieces_realization\King.cpp" />
@@ -153,6 +154,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Board.h" />
+    <ClInclude Include="Bot\Analyzer.h" />
     <ClInclude Include="Pieces_declaration\Bishop.h" />
     <ClInclude Include="Pieces_declaration\King.h" />
     <ClInclude Include="Pieces_declaration\Knight.h" />
