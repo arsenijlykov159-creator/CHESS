@@ -61,8 +61,8 @@ void Analyzer::unMake(Board& board, const Position::Move& move, bool isCastle, b
 Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth) const {
 	if (depth < 1) return {};
 
-	int alpha{ -100000 };
-	int beta{ 100000 };
+	int alpha{ -10000000 };
+	int beta{ 10000000 };
 
 	std::pair<Position::Move, int> result{};
 	result.second = { std::numeric_limits<int>::min() + 1 };

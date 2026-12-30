@@ -46,4 +46,38 @@ namespace Support {
 	}
 
 
+	int getComplexity() {
+		while (true) {
+			std::cout << "Choose the difficulty level:\n";
+			std::cout << "1) Beginner\n2) Middle\n3) High\n\nChoice (enter only 1, 2 or 3): ";
+			int c{};
+			std::cin >> c;
+
+			bool success{ std::cin };
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+			if (success && (c >= 1) && (c <= 3)) return c;
+			else std::cerr << "Choose only 1, 2 or 3!\n";
+		}
+	}
+
+
+	bool wannaAgain() {
+		while (true) {
+			std::cout << "Wanna again?\n";
+			std::cout << "1) Yes\n2) No\n\nChoice (enter only 1 or 2): ";
+			int c{};
+			std::cin >> c;
+
+			bool success{ std::cin };
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+			if (success && (c >= 1) && (c <= 3)) return c;
+			else std::cerr << "Choose only 1 or 2!\n";
+		}
+	}
+
+
 }

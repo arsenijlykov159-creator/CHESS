@@ -21,6 +21,10 @@ namespace Support {
 
 	Choice getMode();
 
+	int getComplexity();
+
+	bool wannaAgain();
+
 }
 
 
