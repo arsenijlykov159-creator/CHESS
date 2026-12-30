@@ -106,19 +106,6 @@ private:
 		return (sum <= 1500);
 	}
 
-
-	// специально не меняем внутренние поля board, они изменятся в getBestMove()
-	void undoCastle(Board& board, const Position::Move& move, const Position::Move& last_move, Piece::Color color) const {
-		board.UnDo(move, nullptr, false);
-
-		auto rook_coordinates{ Board::inWhatSideCastle(move) };
-		int side{ rook_coordinates.X == 0 ? 1 : -1 };
-		
-		board.m_data[move.to.X + side + move.to.Y * Board::board_width]->makeAMove(rook_coordinates);
-		board.m_data[move.to.X + side + move.to.Y * Board::board_width]->set_hasMoved(false);
-		std::swap(board.m_data[rook_coordinates.X + rook_coordinates.Y * Board::board_width], board.m_data[move.to.X + side + move.to.Y * Board::board_width]);
-	}
-
 	void unMake(Board& board, const Position::Move& move, bool isCastle, bool isEnPassant, bool isPromote, const Position::Move& last_move, bool prev_hasMoved, Board::PiecePtr eatenPiece, Piece::Color color) const;
 
 

@@ -30,7 +30,7 @@ int main() {
 
 		Position::Move move{};
 
-		if (choice == Support::Choice::AgainstBot && board.currentColor() == Piece::Color::black) move = analyzer.getBestMove(board, Piece::Color::black, 3);
+		if (choice == Support::Choice::AgainstBot && board.currentColor() == Piece::Color::black) move = analyzer.getBestMove(board, Piece::Color::black, 4);
 		else {
 			std::cout << '\n';
 

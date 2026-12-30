@@ -21,7 +21,7 @@ public:
 
 	Data get() const { return m_data; }
 
-	virtual void print(const Position::Move& last_move = {}) const = 0;
+	virtual void print(const Position::Move& last_move = { { -1, -1 },{ -1, -1 } }) const = 0;
 
 };
 

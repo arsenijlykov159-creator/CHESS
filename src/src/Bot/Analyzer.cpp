@@ -6,6 +6,7 @@
 
 
 int Analyzer::getPositionEvaluation(const Board& board, Piece::Color color) const {
+	using enum Piece::Color;
 	using enum Piece::PieceType;
 
 	bool is_endgame{ isEndGame(board) };
@@ -16,7 +17,7 @@ int Analyzer::getPositionEvaluation(const Board& board, Piece::Color color) cons
 			auto piece{ board.getPiecePtr({ i, j }) };
 			if (!piece) continue;
 
-			if (piece->color() == Piece::Color::black) {
+			if (piece->color() == black) {
 				switch (piece->type()) {
 				case pawn: (result -= pawn_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[0]; break;
 				case rook: (result -= rook_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[1]; break;
@@ -40,22 +41,15 @@ int Analyzer::getPositionEvaluation(const Board& board, Piece::Color color) cons
 		}
 	}
 
-	return (color == Piece::Color::white) ? result : -result;
+	return (color == white) ? result : -result;
 }
 
 
 
 void Analyzer::unMake(Board& board, const Position::Move& move, bool isCastle, bool isEnPassant, bool isPromote, const Position::Move& last_move, bool prev_hasMoved, Board::PiecePtr eatenPiece, Piece::Color color) const {
-	if (isEnPassant && !eatenPiece) std::cerr << "AAAAAAAAAAAAA\n";
-	
-	if (isCastle) undoCastle(board, move, last_move, color);
-	else board.UnDo(move, std::move(eatenPiece), prev_hasMoved);
+	board.UnDo(move, isCastle, isEnPassant, std::move(eatenPiece), prev_hasMoved);
 
-	if (isEnPassant) {
-		//board.m_data[move.to.X + move.to.Y * Board::board_width]->setCoordinate({ move.to.X, move.from.Y });
-		std::swap(board.m_data[move.to.X + move.from.Y * Board::board_width], board.m_data[move.to.X + move.to.Y * Board::board_width]);
-	}
-	else if (isPromote) board.m_data[move.from.X + move.from.Y * Board::board_width] = Board::createPiece(Piece::PieceType::pawn, Position{ move.from }, color);
+	if (isPromote) board.m_data[move.from.X + move.from.Y * Board::board_width] = Board::createPiece(Piece::PieceType::pawn, Position{ move.from }, color);
 
 	board.m_data[move.from.X + move.from.Y * Board::board_width]->set_hasMoved(prev_hasMoved);
 	board.m_last_move = last_move;
@@ -129,13 +123,15 @@ int Analyzer::negamax(Board& board, Piece::Color color, int depth) const {
 			auto piece{ board.getPiecePtr(i) };
 			if (!piece || piece->color() != color) continue;
 
+			//auto end{ board.getPiecePtr(j) };
+			//if (end && end->type() == Piece::PieceType::king) continue;
+
 			bool isEnPassant{ board.isEnPassant(move) };
 			bool isCastle{ board.isCastle(move) };
 			bool isPromote{ piece->type() == Piece::PieceType::pawn && (move.to.Y == 7 || move.to.Y == 0) };
 
 			Position::Move last_move{ board.m_last_move };
 			auto temp{ isEnPassant ? board.getPiecePtr({ move.to.X, move.from.Y }) : board.getPiecePtr(move.to) };
-			//if (!temp) continue;
 
 			Board::PiecePtr eatenPiece{ Board::createPiece(temp) };
 			bool prev_hasMoved{ piece->hasMoved() };
@@ -143,7 +139,7 @@ int Analyzer::negamax(Board& board, Piece::Color color, int depth) const {
 			if (!board.makeMove(move)) continue;
 			hasAnyMoves = true;
 
-			int score{ depth - 1 > 0 ? -negamax(board, !color, depth - 1) : getPositionEvaluation(board, color) };
+			int score{ -negamax(board, !color, depth - 1) };
 			result = std::max(result, score);
 
 			unMake(board, move, isCastle, isEnPassant, isPromote, last_move, prev_hasMoved, std::move(eatenPiece), color);

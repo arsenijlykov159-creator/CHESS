@@ -55,13 +55,7 @@ private:
 
 
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color);
-	static PiecePtr createPiece(const Piece* ptr) { 
-		if (!ptr) return nullptr;
-
-		auto temp{ createPiece(ptr->type(), Position{ ptr->getCoordinates() }, ptr->color()) };
-		temp->set_hasMoved(ptr->hasMoved());
-		return temp;
-	}
+	static PiecePtr createPiece(const Piece* ptr);
 
 	static Position::Coordinates inWhatSideCastle(const Position::Move& move);
 
@@ -71,9 +65,9 @@ private:
 
 	bool isKingInCheck(Piece::Color color) const;
 
-	bool isCheckMate(Piece::Color color);
+	bool isCheckMate(Piece::Color color) { return (isKingInCheck(color) && !hasAnyMove(color)); }
 
-	bool isStalemate(Piece::Color color);
+	bool isStalemate(Piece::Color color) { return !isKingInCheck(color) && !hasAnyMove(color); }
 
 	bool hasAnyMove(Piece::Color color);
 
@@ -97,27 +91,13 @@ public:
 	bool isMoveCorrect(Position::Move move) const;
 
 	std::optional<Board::AfterMove> makeMove(Position::Move move);
-	void UnDo(const Position::Move& last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
-		//using enum Piece::PieceType;
-
-		auto from_index{ last_move.from.X + last_move.from.Y * board_width };
-		int to_index{ last_move.to.X + last_move.to.Y * board_width };
-		if (!m_data[to_index]) return;
-
-		m_data[from_index] = std::move(m_data[to_index]);
-		m_data[to_index] = std::move(eatenPiece);
-
-		m_data[from_index]->setCoordinate(last_move.from);
-		m_data[from_index]->set_hasMoved(prev_hasMoved);
-	}
+	
+	void UnDo(const Position::Move& last_move, bool wasCastle, bool wasEnPassant, PiecePtr eatenPiece, bool prev_hasMoved);
 
 	bool hasPiece(const Position::Coordinates& coordinates) const;
 
 	const Piece* getPiecePtr(const Position::Coordinates& coordinates) const;
-	const Piece* getPiecePtr(int index) const {
-		if (index >= board_width * board_width || index < 0) return nullptr;
-		return getPiecePtr({ index % board_width, index / board_width }); 
-	}
+	const Piece* getPiecePtr(int index) const;
 };
 
 

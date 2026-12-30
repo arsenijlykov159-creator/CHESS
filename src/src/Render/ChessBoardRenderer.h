@@ -19,7 +19,7 @@ public:
 
 	explicit CBRenderer(const Board::Data& data) : IRenderer(data) {}
 
-	void print(const Position::Move& last_move = {}) const override;
+	void print(const Position::Move& last_move = { { -1, -1 },{ -1, -1 } }) const override;
 
 };
 
