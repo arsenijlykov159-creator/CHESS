@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <array>
 
+#include "../Position.h"
+
 
 template <typename T>
 class IRenderer {
@@ -19,7 +21,7 @@ public:
 
 	Data get() const { return m_data; }
 
-	virtual void print() const = 0;
+	virtual void print(const Position::Move& last_move = {}) const = 0;
 
 };
 

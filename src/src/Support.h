@@ -12,6 +12,15 @@ namespace Support {
 
 	std::string getMoveFromUser();
 
+	enum class Choice {
+		AgainstBot,
+		WithOneSelf,
+		//AgainstFriend,
+		max_choice,
+	};
+
+	Choice getMode();
+
 }
 
 

@@ -55,7 +55,13 @@ private:
 
 
 	static PiecePtr createPiece(Piece::PieceType type, Position pos, Piece::Color color);
-	static PiecePtr createPiece(const Piece* ptr) { return (ptr ? createPiece(ptr->type(), Position{ ptr->getCoordinates() }, ptr->color()) : nullptr); }
+	static PiecePtr createPiece(const Piece* ptr) { 
+		if (!ptr) return nullptr;
+
+		auto temp{ createPiece(ptr->type(), Position{ ptr->getCoordinates() }, ptr->color()) };
+		temp->set_hasMoved(ptr->hasMoved());
+		return temp;
+	}
 
 	static Position::Coordinates inWhatSideCastle(const Position::Move& move);
 
@@ -82,6 +88,7 @@ public:
 	const Data& get() const { return m_data; }
 
 	Piece::Color currentColor() const { return m_current_color; }
+	Position::Move lastMove() const { return m_last_move; }
 
 	bool isCastle(const Position::Move& move) const;
 
@@ -91,10 +98,12 @@ public:
 
 	std::optional<Board::AfterMove> makeMove(Position::Move move);
 	void UnDo(const Position::Move& last_move, PiecePtr eatenPiece, bool prev_hasMoved) {
-		using enum Piece::PieceType;
+		//using enum Piece::PieceType;
 
 		auto from_index{ last_move.from.X + last_move.from.Y * board_width };
-		auto to_index{ last_move.to.X + last_move.to.Y * board_width };
+		int to_index{ last_move.to.X + last_move.to.Y * board_width };
+		if (!m_data[to_index]) return;
+
 		m_data[from_index] = std::move(m_data[to_index]);
 		m_data[to_index] = std::move(eatenPiece);
 

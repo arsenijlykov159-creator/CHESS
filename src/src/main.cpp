@@ -12,9 +12,9 @@
 
 int main() {
 
-	std::cout << "Write your move according to the tamplate:\n <letter + number  letter + number>.\n _____Let's start?_____\n";
-	std::string continue_{};
-	std::cin >> continue_;
+	std::cout << "Write your move according to the template:\n <letter + number  letter + number>.\n _____Let's start?_____\n\n";
+
+	Support::Choice choice{ Support::getMode() };
 
 	Board board{};
 	board.setByDefault();
@@ -24,13 +24,13 @@ int main() {
 
 	Analyzer analyzer{};
 
-	bool isCheckmate{ false };
+	bool isStop{ false };
 
-	while (!isCheckmate) {
+	while (!isStop) {
 
 		Position::Move move{};
 
-		if (board.currentColor() == Piece::Color::black) move = analyzer.getBestMove(board, board.currentColor(), 3);
+		if (choice == Support::Choice::AgainstBot && board.currentColor() == Piece::Color::black) move = analyzer.getBestMove(board, Piece::Color::black, 3);
 		else {
 			std::cout << '\n';
 
@@ -56,7 +56,7 @@ int main() {
 			continue;
 		}
 
-		CB_renderer.print();
+		CB_renderer.print(board.lastMove());
 
 		
 
@@ -66,12 +66,13 @@ int main() {
 			break;
 		}
 		case Board::AfterMove::Mate: {
-			std::cout << "\n                " << (board.currentColor() == Piece::Color::white ? strColor(Piece::Color::black) : strColor(Piece::Color::white)) << " is WINNING!                \n";
-			isCheckmate = true;
+			std::cout << "\n                " << (board.currentColor() == Piece::Color::white ? strColor(Piece::Color::black) : strColor(Piece::Color::white)) << " is WINNER!                \n";
+			isStop = true;
 			break;
 		}
 		case Board::AfterMove::Stalemate: {
 			std::cout << "\n___Draw___\n";
+			isStop = true;
 			break;
 		}
 		}

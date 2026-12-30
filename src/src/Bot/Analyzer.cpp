@@ -46,15 +46,18 @@ int Analyzer::getPositionEvaluation(const Board& board, Piece::Color color) cons
 
 
 void Analyzer::unMake(Board& board, const Position::Move& move, bool isCastle, bool isEnPassant, bool isPromote, const Position::Move& last_move, bool prev_hasMoved, Board::PiecePtr eatenPiece, Piece::Color color) const {
+	if (isEnPassant && !eatenPiece) std::cerr << "AAAAAAAAAAAAA\n";
+	
 	if (isCastle) undoCastle(board, move, last_move, color);
 	else board.UnDo(move, std::move(eatenPiece), prev_hasMoved);
 
 	if (isEnPassant) {
-		board.m_data[move.to.X + move.to.Y * Board::board_width]->makeAMove({ move.to.X, move.from.Y });
+		//board.m_data[move.to.X + move.to.Y * Board::board_width]->setCoordinate({ move.to.X, move.from.Y });
 		std::swap(board.m_data[move.to.X + move.from.Y * Board::board_width], board.m_data[move.to.X + move.to.Y * Board::board_width]);
 	}
 	else if (isPromote) board.m_data[move.from.X + move.from.Y * Board::board_width] = Board::createPiece(Piece::PieceType::pawn, Position{ move.from }, color);
 
+	board.m_data[move.from.X + move.from.Y * Board::board_width]->set_hasMoved(prev_hasMoved);
 	board.m_last_move = last_move;
 	board.m_current_color = color;
 }
@@ -65,17 +68,19 @@ Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth
 	if (depth < 1) return {};
 
 	std::pair<Position::Move, int> result{};
-	result.second = { std::numeric_limits<int>::min() };
+	result.second = { std::numeric_limits<int>::min() + 1 };
 
 	for (int i{ 0 }; i < Board::board_width; ++i) {
 		for (int j{ 0 }; j < Board::board_width; ++j) {
-			
+
+			auto current_piece{ board.getPiecePtr({ i, j }) };
+			if (!current_piece || current_piece->color() != color) continue;
 
 			for (int m{ 0 }; m < Board::board_width; ++m) {
 				for (int n{ 0 }; n < Board::board_width; ++n) {
 					if (!board.isMoveCorrect(Position::Move{ { i, j },{ m, n } })) continue;
 
-					auto current_piece{ board.getPiecePtr({ i, j }) };
+					current_piece = board.getPiecePtr({ i, j });
 					if (!current_piece || current_piece->color() != color) continue;
 
 					bool isEnPassant{ board.isEnPassant(Position::Move{ { i, j },{ m, n } }) };
@@ -86,7 +91,7 @@ Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth
 					auto temp{ isEnPassant ? board.getPiecePtr({ m, j }) : board.getPiecePtr({ m, n }) };
 
 					Board::PiecePtr eatenPiece{ Board::createPiece(temp) };
-					bool prev_hasMoved{ board.getPiecePtr({ i, j })->hasMoved() };
+					bool prev_hasMoved{ current_piece->hasMoved() };
 					
 					if (!board.makeMove(Position::Move{ { i, j },{ m, n } })) continue;
 					int current_count{ -negamax(board, !color, depth - 1) };
@@ -130,10 +135,10 @@ int Analyzer::negamax(Board& board, Piece::Color color, int depth) const {
 
 			Position::Move last_move{ board.m_last_move };
 			auto temp{ isEnPassant ? board.getPiecePtr({ move.to.X, move.from.Y }) : board.getPiecePtr(move.to) };
-			if (!temp) continue;
+			//if (!temp) continue;
 
 			Board::PiecePtr eatenPiece{ Board::createPiece(temp) };
-			bool prev_hasMoved{ board.getPiecePtr(move.from)->hasMoved() };
+			bool prev_hasMoved{ piece->hasMoved() };
 
 			if (!board.makeMove(move)) continue;
 			hasAnyMoves = true;

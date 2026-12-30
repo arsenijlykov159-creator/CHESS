@@ -111,12 +111,7 @@ bool Board::isMoveCorrect(Position::Move move) const {
 		return current_rook->isLegalMove(*this, move.from);
 	}
 
-	if (isEnPassant(move)) {
-		if (end || start->type() != Piece::PieceType::pawn) return false;
-
-		Position::Move correct_last_move{ (m_current_color == Piece::Color::white) ? Position::Move{{ move.to.X, 6 }, { move.to.X, 4 }} : Position::Move{ { move.to.X, 1 },{ move.to.X, 3 } } };
-		return (m_last_move == correct_last_move);
-	}
+	if (isEnPassant(move)) return true;
 
 	if (start->isLegalMove(*this, move.to)) return (hasPiece(move.to) ? (getPiecePtr(move.to)->color() != start->color()) : true);
 	return false;
@@ -155,6 +150,8 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 		else if (isEnPassant(move)) {
 			auto diffX{ move.to.X - move.from.X };
 			eatenPiece = std::move(m_data[move.from.X + diffX + move.from.Y * board_width]);
+			if (!eatenPiece) return {};
+
 			wasEnPassant = true;
 		}
 		
@@ -178,12 +175,12 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 	else {
 		if (isNewPiece) m_data[move.to.X + move.to.Y * board_width] = createPiece(Piece::PieceType::queen, Position{ move.to }, m_current_color);
 
-		m_current_color = (m_current_color == Piece::Color::white ? Piece::Color::black : Piece::Color::white);
+		m_current_color = !m_current_color;
 		m_last_move = move;
 
 		if (isCheckMate(m_current_color)) return Mate;
-		if (isKingInCheck(m_current_color)) return Check;
 		if (isStalemate(m_current_color)) return Stalemate;
+		if (isKingInCheck(m_current_color)) return Check;
 		return Quite;
 	}
 }
@@ -202,15 +199,19 @@ bool Board::isCastle(const Position::Move& move) const {
 	return (diffY == 0 && std::abs(diffX) == 2);
 }
 
-// проверяем является ли ход попыткой взятия на проходе, НЕ проверяем корректность взятия 
+
 bool Board::isEnPassant(const Position::Move& move) const {
 	auto start{ getPiecePtr(move.from) };
 	auto end{ getPiecePtr(move.to) };
 
 	auto diffX{ move.to.X - move.from.X };
 	auto diffY{ move.to.Y - move.from.Y };
+	bool isCorrectdiffY{ (start->color() == Piece::Color::white ? diffY == 1 : diffY == -1) };
 
-	return (!end && start && start->type() == Piece::PieceType::pawn && std::abs(diffX) == 1 && std::abs(diffY) == 1);
+	Position::Move correct_last_move{ (m_current_color == Piece::Color::white) ? Position::Move{ { move.to.X, 6 },{ move.to.X, 4 } } : Position::Move{ { move.to.X, 1 },{ move.to.X, 3 } } };
+	if (!hasPiece(correct_last_move.to)) return false;
+
+	return (!end && start && start->type() == Piece::PieceType::pawn && std::abs(diffX) == 1 && isCorrectdiffY && m_last_move == correct_last_move);
 }
 
 
@@ -250,7 +251,7 @@ Position::Coordinates Board::getKing(Piece::Color color) const {
 	}
 
 	std::string str{ "There is no " };
-	str += (color == Piece::Color::white ? "white" : "black");
+	str += strColor(color);
 	str += " king in board!";
 	throw std::logic_error(str);
 }
@@ -277,41 +278,33 @@ bool Board::isKingInCheck(Piece::Color color) const {
 
 
 bool Board::hasAnyMove(Piece::Color color) {
+	bool isValidMove{};
+
 	for (int i{ 0 }; i < board_width; ++i) {
 		for (int j{ 0 }; j < board_width; ++j) {
-			auto piece{ getPiecePtr({ i, j }) };
-			if (!piece || piece->color() != color) continue;
 
 			for (int k{ 0 }; k < board_width; ++k) {
 				for (int n{ 0 }; n < board_width; ++n) {
+					Position::Move move{ { i, j },{ k, n } };
+					if (!isMoveCorrect(move)) continue;
+
+					auto piece{ getPiecePtr({ i, j }) };
+					if (!piece || piece->color() != color) continue;
+
 					int index_from{ i + j * board_width };
 					int index_to{ k + n * board_width };
 
-					bool hasMoved_from{ m_data[index_from]->hasMoved() };
-					std::optional<bool> hasMoved_to{ m_data[index_to] ? std::optional{ m_data[index_to]->hasMoved() } : std::nullopt };
+					auto temp{ std::move(m_data[index_to]) };
+					m_data[index_to] = std::move(m_data[index_from]);
+					m_data[index_to]->setCoordinate({ k, n });
 
-					if (isMoveCorrect(Position::Move{ { i, j },{ k, n } })) {
-						auto temp{ std::move(m_data[index_to]) };
-						m_data[index_to] = std::move(m_data[index_from]);
-						m_data[index_to]->makeAMove({ k, n });
+					if (!isKingInCheck(color)) isValidMove = true;
 
-						if (!isKingInCheck(color)) {
-							m_data[index_from] = std::move(m_data[index_to]);
-							m_data[index_from]->makeAMove({ i, j });
-							m_data[index_to] = std::move(temp);
+					m_data[index_from] = std::move(m_data[index_to]);
+					m_data[index_from]->setCoordinate({ i, j });
+					m_data[index_to] = std::move(temp);
 
-							if (!hasMoved_from) m_data[index_from]->set_hasMoved(false);
-							if (m_data[index_to] && !hasMoved_to.value()) m_data[index_to]->set_hasMoved(false);
-							return false;
-						}
-
-						m_data[index_from] = std::move(m_data[index_to]);
-						m_data[index_from]->makeAMove({ i, j });
-						m_data[index_to] = std::move(temp);
-
-						if (!hasMoved_from) m_data[index_from]->set_hasMoved(false);
-						if (m_data[index_to] && !hasMoved_to.value()) m_data[index_to]->set_hasMoved(false);
-					}
+					if (isValidMove) return true;
 				}
 			}
 		}
@@ -329,9 +322,7 @@ bool Board::isCheckMate(Piece::Color color) {
 
 
 bool Board::isStalemate(Piece::Color color) {
-	if (isKingInCheck(color)) return false;
-
-	return !hasAnyMove(color);
+	return !isKingInCheck(color) && !hasAnyMove(color);
 }
 
 
