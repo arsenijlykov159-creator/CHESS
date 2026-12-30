@@ -115,7 +115,7 @@ public:
 
 	Position::Move getBestMove(Board& board, Piece::Color color, int depth) const;
 
-	int negamax(Board& board, Piece::Color color, int depth) const;
+	int negamax(Board& board, Piece::Color color, int depth, int alpha, int beta) const;
 
 };
 

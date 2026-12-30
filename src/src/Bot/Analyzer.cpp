@@ -61,6 +61,9 @@ void Analyzer::unMake(Board& board, const Position::Move& move, bool isCastle, b
 Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth) const {
 	if (depth < 1) return {};
 
+	int alpha{ -100000 };
+	int beta{ 100000 };
+
 	std::pair<Position::Move, int> result{};
 	result.second = { std::numeric_limits<int>::min() + 1 };
 
@@ -88,7 +91,7 @@ Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth
 					bool prev_hasMoved{ current_piece->hasMoved() };
 					
 					if (!board.makeMove(Position::Move{ { i, j },{ m, n } })) continue;
-					int current_count{ -negamax(board, !color, depth - 1) };
+					int current_count{ -negamax(board, !color, depth - 1, alpha, beta) };
 
 					if (current_count > result.second) {
 						result.second = current_count;
@@ -96,6 +99,8 @@ Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth
 					}
 
 					unMake(board, Position::Move{ { i, j },{ m, n } }, isCastle, isEnPassant, isPromote, last_move, prev_hasMoved, std::move(eatenPiece), color);
+
+					alpha = std::max(alpha, current_count);
 				}
 			}
 		}
@@ -106,7 +111,7 @@ Position::Move Analyzer::getBestMove(Board& board, Piece::Color color, int depth
 
 
 
-int Analyzer::negamax(Board& board, Piece::Color color, int depth) const {
+int Analyzer::negamax(Board& board, Piece::Color color, int depth, int alpha, int beta) const {
 	if (depth < 1) return getPositionEvaluation(board, color);
 
 	int result{ std::numeric_limits<int>::min() + 1 };
@@ -139,7 +144,14 @@ int Analyzer::negamax(Board& board, Piece::Color color, int depth) const {
 			if (!board.makeMove(move)) continue;
 			hasAnyMoves = true;
 
-			int score{ -negamax(board, !color, depth - 1) };
+			int score{ -negamax(board, !color, depth - 1, -beta, -alpha) };
+
+			alpha = std::max(alpha, score);
+			if (alpha >= beta) {
+				unMake(board, move, isCastle, isEnPassant, isPromote, last_move, prev_hasMoved, std::move(eatenPiece), color);
+				return alpha;
+			}
+
 			result = std::max(result, score);
 
 			unMake(board, move, isCastle, isEnPassant, isPromote, last_move, prev_hasMoved, std::move(eatenPiece), color);
