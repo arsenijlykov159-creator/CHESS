@@ -101,7 +101,8 @@ public:
 };
 
 
-
+inline int index(int i, int j) { return i + j * Board::board_width; }
+inline int index(Position::Coordinates coordinates) { return index(coordinates.X, coordinates.Y); }
 
 
 

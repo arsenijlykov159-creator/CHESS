@@ -16,7 +16,7 @@ void CBRenderer::print(const Position::Move& last_move) const {
 
 		bool isStart{ true };
 		for (int j{ 0 }; j < Board::board_width; ++j) {
-			auto temp{ data[j + i * Board::board_width].get() };
+			auto temp{ data[index(j, i)].get()};
 
 			if (!temp) std::cout << (isStart ? '\0' : '|') << (isInMove(last_move, { j, i }) ? "\033[48;5;208m__\033[0m" : ((j + i) % 2 == 0 ? "__" : "\033[107m__\033[0m")); //48;5;208m - оранжевый фон
 			else {

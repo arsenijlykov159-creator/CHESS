@@ -19,24 +19,24 @@ int Analyzer::getPositionEvaluation(const Board& board, Piece::Color color) cons
 
 			if (piece->color() == black) {
 				switch (piece->type()) {
-				case pawn: (result -= pawn_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[0]; break;
-				case rook: (result -= rook_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[1]; break;
-				case knight: (result -= knight_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[2]; break;
-				case bishop: (result -= bishop_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[3]; break;
-				case queen: (result -= queen_evaluation[i + (Board::board_width - 1 - j) * Board::board_width]) -= pieces_price[4]; break;
-				case king: result -= (is_endgame ? king_evaluation_end[i + (Board::board_width - 1 - j) * Board::board_width] : king_evaluation_start[i + (Board::board_width - 1 - j) * Board::board_width]); break;
+				case pawn: (result -= pawn_evaluation[index(i, Board::board_width - 1 - j)]) -= pieces_price[0]; break;
+				case rook: (result -= rook_evaluation[index(i, Board::board_width - 1 - j)]) -= pieces_price[1]; break;
+				case knight: (result -= knight_evaluation[index(i, Board::board_width - 1 - j)]) -= pieces_price[2]; break;
+				case bishop: (result -= bishop_evaluation[index(i, Board::board_width - 1 - j)]) -= pieces_price[3]; break;
+				case queen: (result -= queen_evaluation[index(i, Board::board_width - 1 - j)]) -= pieces_price[4]; break;
+				case king: result -= (is_endgame ? king_evaluation_end[index(i, Board::board_width - 1 - j)] : king_evaluation_start[index(i, Board::board_width - 1 - j)]); break;
 				}
 
 				continue;
 			}
 
 			switch (piece->type()) {
-			case pawn: (result += pawn_evaluation[i + j * Board::board_width]) += pieces_price[0]; break;
-			case rook: (result += rook_evaluation[i + j * Board::board_width]) += pieces_price[1]; break;
-			case knight: (result += knight_evaluation[i + j * Board::board_width]) += pieces_price[2]; break;
-			case bishop: (result += bishop_evaluation[i + j * Board::board_width]) += pieces_price[3]; break;
-			case queen: (result += queen_evaluation[i + j * Board::board_width]) += pieces_price[4]; break;
-			case king: result += (is_endgame ? king_evaluation_end[i + j * Board::board_width] : king_evaluation_start[i + j * Board::board_width]); break;
+			case pawn: (result += pawn_evaluation[index(i, j)]) += pieces_price[0]; break;
+			case rook: (result += rook_evaluation[index(i, j)]) += pieces_price[1]; break;
+			case knight: (result += knight_evaluation[index(i, j)]) += pieces_price[2]; break;
+			case bishop: (result += bishop_evaluation[index(i, j)]) += pieces_price[3]; break;
+			case queen: (result += queen_evaluation[index(i, j)]) += pieces_price[4]; break;
+			case king: result += (is_endgame ? king_evaluation_end[index(i, j)] : king_evaluation_start[index(i, j)]); break;
 			}
 		}
 	}
@@ -49,9 +49,9 @@ int Analyzer::getPositionEvaluation(const Board& board, Piece::Color color) cons
 void Analyzer::unMake(Board& board, const Position::Move& move, bool isCastle, bool isEnPassant, bool isPromote, const Position::Move& last_move, bool prev_hasMoved, Board::PiecePtr eatenPiece, Piece::Color color) const {
 	board.UnDo(move, isCastle, isEnPassant, std::move(eatenPiece), prev_hasMoved);
 
-	if (isPromote) board.m_data[move.from.X + move.from.Y * Board::board_width] = Board::createPiece(Piece::PieceType::pawn, Position{ move.from }, color);
+	if (isPromote) board.m_data[index(move.from)] = Board::createPiece(Piece::PieceType::pawn, Position{ move.from }, color);
 
-	board.m_data[move.from.X + move.from.Y * Board::board_width]->set_hasMoved(prev_hasMoved);
+	board.m_data[index(move.from)]->set_hasMoved(prev_hasMoved);
 	board.m_last_move = last_move;
 	board.m_current_color = color;
 }

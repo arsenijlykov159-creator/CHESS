@@ -57,6 +57,7 @@ bool Board::isMoveCorrect(Position::Move move) const {
 	if (end && end->type() == Piece::PieceType::king) return false;
 
 	if (isCastle(move) || isEnPassant(move)) return true;
+	std::cout << "aaaaa\n";
 
 	if (start->isLegalMove(*this, move.to)) return (end ? (getPiecePtr(move.to)->color() != start->color()) : true);
 	return false;
@@ -67,8 +68,8 @@ bool Board::isMoveCorrect(Position::Move move) const {
 std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 	if (!isMoveCorrect(move)) return {};
 
-	auto start{ m_data[move.from.X + move.from.Y * board_width].get() };
-	auto end{ m_data[move.to.X + move.to.Y * board_width].get() };
+	auto start{ m_data[index(move.from)].get()};
+	auto end{ m_data[index(move.to)].get()};
 
 	PiecePtr eatenPiece{ nullptr };
 	bool prev_hasMoved{ start->hasMoved() };
@@ -82,22 +83,22 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 		int side{ rook_coordinates.X == 0 ? 1 : -1 };
 
 		m_data[rook_coordinates.X + rook_coordinates.Y * board_width]->makeAMove({ move.to.X + side, move.to.Y });
-		std::swap(m_data[rook_coordinates.X + rook_coordinates.Y * board_width], m_data[move.to.X + side + move.to.Y * board_width]);
+		std::swap(m_data[rook_coordinates.X + rook_coordinates.Y * board_width], m_data[index(move.to.X + side, move.to.Y)]);
 
 		wasCastle = true;
 	}
 	else if (isEnPassant(move)) {
 		auto diffX{ move.to.X - move.from.X };
-		eatenPiece = std::move(m_data[move.from.X + diffX + move.from.Y * board_width]);
+		eatenPiece = std::move(m_data[index(move.from.X + diffX, move.from.Y)]);
 		if (!eatenPiece) return {};
 
 		wasEnPassant = true;
 	}
 	else {
-		eatenPiece = std::move(m_data[move.to.X + move.to.Y * board_width]);
+		eatenPiece = std::move(m_data[index(move.to)]);
 	}
 
-	m_data[move.to.X + move.to.Y * board_width] = std::move(m_data[move.from.X + move.from.Y * board_width]);
+	m_data[index(move.to)] = std::move(m_data[index(move.from)]);
 
 	if (start->type() == Piece::PieceType::pawn && (move.to.Y == 7 || move.to.Y == 0)) wasPromote = true;
 	start->makeAMove(move.to);
@@ -107,7 +108,7 @@ std::optional<Board::AfterMove> Board::makeMove(Position::Move move) {
 		return {};
 	}
 
-	if (wasPromote) m_data[move.to.X + move.to.Y * board_width] = createPiece(Piece::PieceType::queen, Position{ move.to }, m_current_color);
+	if (wasPromote) m_data[index(move.to)] = createPiece(Piece::PieceType::queen, Position{move.to}, m_current_color);
 
 	m_current_color = !m_current_color;
 	m_last_move = move;
@@ -145,6 +146,10 @@ bool Board::isCastle(const Position::Move& move) const {
 bool Board::isEnPassant(const Position::Move& move) const {
 	auto start{ getPiecePtr(move.from) };
 	auto end{ getPiecePtr(move.to) };
+	auto eaten{ getPiecePtr({ move.to.X, move.from.Y }) };
+
+	if (!eaten) return false;
+	if (!(eaten->type() == Piece::PieceType::pawn && eaten->color() != start->color())) return false;
 
 	if (!start || start->color() == Piece::Color::white && move.from.Y != 4) return false;
 	if (start->color() == Piece::Color::black && move.from.Y != 3) return false;
@@ -154,9 +159,9 @@ bool Board::isEnPassant(const Position::Move& move) const {
 	bool isCorrectdiffY{ (start->color() == Piece::Color::white ? diffY == 1 : diffY == -1) };
 
 	Position::Move correct_last_move{ (m_current_color == Piece::Color::white) ? Position::Move{ { move.to.X, 6 },{ move.to.X, 4 } } : Position::Move{ { move.to.X, 1 },{ move.to.X, 3 } } };
-	if (!hasPiece(correct_last_move.to) || getPiecePtr(correct_last_move.to)->color() == start->color()) return false;
+	if (!hasPiece(correct_last_move.to) || getPiecePtr(correct_last_move.to)->color() == start->color() || m_last_move != correct_last_move || !isCorrectdiffY) return false;
 
-	return (!end && start->type() == Piece::PieceType::pawn && std::abs(diffX) == 1 && isCorrectdiffY && m_last_move == correct_last_move);
+	return (!end && start->type() == Piece::PieceType::pawn && std::abs(diffX) == 1);
 }
 
 
@@ -175,7 +180,7 @@ Position::Coordinates Board::inWhatSideCastle(const Position::Move& move) {
 bool Board::hasPiece(const Position::Coordinates& coordinates) const {
 	if (!Position::isValidCoordinates(coordinates)) return false;
 
-	return m_data[static_cast<std::size_t>(coordinates.X + board_width * coordinates.Y)] != nullptr; 
+	return m_data[static_cast<std::size_t>(index(coordinates))] != nullptr; 
 }
 
 
@@ -183,7 +188,7 @@ bool Board::hasPiece(const Position::Coordinates& coordinates) const {
 const Piece* Board::getPiecePtr(const Position::Coordinates& coordinates) const { 
 	if (!Position::isValidCoordinates(coordinates)) return nullptr;
 
-	return m_data[static_cast<std::size_t>(coordinates.X + board_width * coordinates.Y)].get(); 
+	return m_data[static_cast<std::size_t>(index(coordinates))].get(); 
 }
 
 const Piece* Board::getPiecePtr(int index) const {
@@ -197,10 +202,10 @@ const Piece* Board::getPiecePtr(int index) const {
 Position::Coordinates Board::getKing(Piece::Color color) const {
 	for (int i{ 0 }; i < board_width; ++i) {
 		for (int j{ 0 }; j < board_width; ++j) {
-			auto index{ static_cast<std::size_t>(i + j * board_width) };
+			auto ind{ static_cast<std::size_t>(index(i, j)) };
 
-			if (!m_data[index]) continue;
-			if (m_data[index]->type() == Piece::PieceType::king && m_data[index]->color() == color) return Position::Coordinates{ i, j };
+			if (!m_data[ind]) continue;
+			if (m_data[ind]->type() == Piece::PieceType::king && m_data[ind]->color() == color) return Position::Coordinates{ i, j };
 		}
 	}
 
@@ -246,8 +251,8 @@ bool Board::hasAnyMove(Piece::Color color) {
 					auto piece{ getPiecePtr({ i, j }) };
 					if (!piece || piece->color() != color) continue;
 
-					int index_from{ i + j * board_width };
-					int index_to{ k + n * board_width };
+					int index_from{ index(i, j) };
+					int index_to{ index(k, n) };
 
 					auto temp{ std::move(m_data[index_to]) };
 					m_data[index_to] = std::move(m_data[index_from]);
@@ -285,8 +290,8 @@ bool Board::isUnderAtack(Position::Coordinates coordinates, Piece::Color color) 
 
 
 void Board::UnDo(const Position::Move& last_move, bool wasCastle, bool wasEnPassant, PiecePtr eatenPiece, bool prev_hasMoved) {
-	auto from_index{ last_move.from.X + last_move.from.Y * board_width };
-	int to_index{ last_move.to.X + last_move.to.Y * board_width };
+	auto from_index{ index(last_move.from) };
+	int to_index{ index(last_move.to) };
 	if (!m_data[to_index]) return;
 
 	m_data[from_index] = std::move(m_data[to_index]);
@@ -299,12 +304,12 @@ void Board::UnDo(const Position::Move& last_move, bool wasCastle, bool wasEnPass
 		auto rook_coordinates{ Board::inWhatSideCastle(last_move) };
 		int side{ rook_coordinates.X == 0 ? 1 : -1 };
 
-		m_data[last_move.to.X + side + last_move.to.Y * board_width]->makeAMove(rook_coordinates);
-		m_data[last_move.to.X + side + last_move.to.Y * board_width]->set_hasMoved(false);
-		std::swap(m_data[rook_coordinates.X + rook_coordinates.Y * board_width], m_data[last_move.to.X + side + last_move.to.Y * board_width]);
+		m_data[index(last_move.to.X + side, last_move.to.Y)]->makeAMove(rook_coordinates);
+		m_data[index(last_move.to.X + side, last_move.to.Y)]->set_hasMoved(false);
+		std::swap(m_data[index(rook_coordinates)], m_data[index(last_move.to.X + side, last_move.to.Y)]);
 	}
 	else if (wasEnPassant) {
-		std::swap(m_data[last_move.to.X + last_move.from.Y * board_width], m_data[last_move.to.X + last_move.to.Y * board_width]);
-		m_data[last_move.to.X + last_move.from.Y * board_width]->setCoordinate({ last_move.to.X, last_move.from.Y });
+		std::swap(m_data[index(last_move.to.X, last_move.from.Y)], m_data[index(last_move.to)]);
+		m_data[index(last_move.to.X, last_move.from.Y)]->setCoordinate({ last_move.to.X, last_move.from.Y });
 	}
 }
